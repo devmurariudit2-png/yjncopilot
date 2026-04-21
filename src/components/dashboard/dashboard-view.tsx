@@ -20,6 +20,7 @@ import {
   FileCheck,
   Inbox,
   CalendarCheck,
+  Quote,
 } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -44,7 +45,7 @@ const containerVariants = {
 
 const itemVariants = {
   hidden: { opacity: 0, y: 16 },
-  visible: { opacity: 1, y: 0, transition: { duration: 0.4, ease: 'easeOut' } },
+  visible: { opacity: 1, y: 0, transition: { duration: 0.4, ease: 'easeOut' as const } },
 };
 
 // ---------------------------------------------------------------------------
@@ -174,6 +175,37 @@ function statusLabel(status: Application['status']): string {
 }
 
 // ---------------------------------------------------------------------------
+// Success Stories mock data
+// ---------------------------------------------------------------------------
+
+const successStories = [
+  {
+    name: 'Sunita Devi',
+    state: 'Rajasthan',
+    scheme: 'PM Awas Yojana',
+    benefit: '₹1.3 Lakh',
+    quote: 'अब हमारे पास अपना घर है! योजना ने जीवन बदल दिया।',
+    emoji: '🏠',
+  },
+  {
+    name: 'Rajesh Kumar',
+    state: 'Bihar',
+    scheme: 'PM Kisan Yojana',
+    benefit: '₹6,000/year',
+    quote: 'किसानों के लिए यह योजना वरदान है। बैंक खाते में सीधे पैसे आते हैं।',
+    emoji: '🌾',
+  },
+  {
+    name: 'Priya Sharma',
+    state: 'Madhya Pradesh',
+    scheme: 'Sukanya Samriddhi Yojana',
+    benefit: '₹9.2% Interest',
+    quote: 'बेटी की पढ़ाई के लिए बेहतरीन बचत योजना। भविष्य सुरक्षित है।',
+    emoji: '👧',
+  },
+];
+
+// ---------------------------------------------------------------------------
 // Dashboard View
 // ---------------------------------------------------------------------------
 
@@ -250,6 +282,7 @@ export default function DashboardView() {
     () => [
       {
         label: 'Eligible Schemes',
+        emoji: '🏛️',
         value: eligibleSchemes.length,
         icon: GraduationCap,
         color: 'text-emerald-600 dark:text-emerald-400',
@@ -260,6 +293,7 @@ export default function DashboardView() {
       },
       {
         label: 'In Progress',
+        emoji: '📝',
         value: activeApplications.length,
         icon: FileText,
         color: 'text-amber-600 dark:text-amber-400',
@@ -270,6 +304,7 @@ export default function DashboardView() {
       },
       {
         label: 'Upcoming Deadlines',
+        emoji: '⏰',
         value: deadlineSchemes.length,
         icon: Clock,
         color: 'text-red-600 dark:text-red-400',
@@ -280,6 +315,7 @@ export default function DashboardView() {
       },
       {
         label: 'Documents',
+        emoji: '📂',
         value: documentsCount,
         icon: FolderOpen,
         color: 'text-teal-600 dark:text-teal-400',
@@ -295,10 +331,10 @@ export default function DashboardView() {
   // Quick actions
   const quickActions = useMemo(
     () => [
-      { label: 'Find Schemes', icon: Search, color: 'text-emerald-600 dark:text-emerald-400', bg: 'bg-emerald-50 dark:bg-emerald-900/30', view: 'schemes' as const },
-      { label: 'Ask AI Copilot', icon: Bot, color: 'text-teal-600 dark:text-teal-400', bg: 'bg-teal-50 dark:bg-teal-900/30', view: 'chat' as const },
-      { label: 'Upload Documents', icon: Upload, color: 'text-amber-600 dark:text-amber-400', bg: 'bg-amber-50 dark:bg-amber-900/30', view: 'documents' as const },
-      { label: 'Check Eligibility', icon: Sparkles, color: 'text-rose-600 dark:text-rose-400', bg: 'bg-rose-50 dark:bg-rose-900/30', view: 'schemes' as const },
+      { label: 'Find Schemes', emoji: '🔍', icon: Search, color: 'text-emerald-600 dark:text-emerald-400', bg: 'bg-emerald-50 dark:bg-emerald-900/30', view: 'schemes' as const },
+      { label: 'Ask AI Copilot', emoji: '🤖', icon: Bot, color: 'text-teal-600 dark:text-teal-400', bg: 'bg-teal-50 dark:bg-teal-900/30', view: 'chat' as const },
+      { label: 'Upload Documents', emoji: '📄', icon: Upload, color: 'text-amber-600 dark:text-amber-400', bg: 'bg-amber-50 dark:bg-amber-900/30', view: 'documents' as const },
+      { label: 'Check Eligibility', emoji: '✅', icon: Sparkles, color: 'text-rose-600 dark:text-rose-400', bg: 'bg-rose-50 dark:bg-rose-900/30', view: 'schemes' as const },
     ],
     []
   );
@@ -393,16 +429,27 @@ export default function DashboardView() {
       initial="hidden"
       animate="visible"
     >
-      {/* ── Welcome Section ──────────────────────────────────────── */}
-      <motion.div variants={itemVariants}>
-        <h1 className="text-2xl font-bold tracking-tight md:text-3xl">
-          {getGreeting()}, {name}! 🙏
-        </h1>
-        <p className="mt-1 text-muted-foreground">
-          {eligibleSchemes.length > 0
-            ? `You have ${eligibleSchemes.length} eligible scheme${eligibleSchemes.length !== 1 ? 's' : ''} based on your profile`
-            : 'Complete your profile to see personalized scheme recommendations'}
-        </p>
+      {/* ── Decorative India Banner ──────────────────────────────── */}
+      <motion.div variants={itemVariants} className="relative">
+        <Card className="overflow-hidden border-emerald-200/60 dark:border-emerald-800/30">
+          <div className="absolute inset-0 bg-gradient-to-r from-[#FF9933]/5 via-white/10 to-[#138808]/5" />
+          <CardContent className="relative flex items-center gap-4 p-5">
+            <span className="text-4xl">🪷</span>
+            <div>
+              <h1 className="text-2xl font-bold tracking-tight md:text-3xl">
+                {getGreeting()}, {name}! 🙏
+              </h1>
+              <p className="mt-1 text-muted-foreground">
+                {eligibleSchemes.length > 0
+                  ? `You have ${eligibleSchemes.length} eligible scheme${eligibleSchemes.length !== 1 ? 's' : ''} based on your profile 🎯`
+                  : 'Complete your profile to see personalized scheme recommendations 🪷'}
+              </p>
+              <p className="mt-1 text-xs text-emerald-600/70 dark:text-emerald-400/70 italic">
+                "सबका साथ, सबका विकास" — Together, we grow 🇮🇳
+              </p>
+            </div>
+          </CardContent>
+        </Card>
       </motion.div>
 
       {/* ── Stats Row ────────────────────────────────────────────── */}
@@ -411,9 +458,11 @@ export default function DashboardView() {
           <motion.div key={stat.label} variants={itemVariants}>
             <Card className="relative overflow-hidden transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg">
               <div className={`absolute inset-0 bg-gradient-to-br ${stat.gradient} opacity-60`} />
-              <CardContent className="relative flex items-center gap-4 p-4 md:p-6">
+              {/* Tricolor left border accent */}
+              <div className="absolute left-0 top-0 bottom-0 w-1 rounded-l-xl" style={{background: 'linear-gradient(to bottom, #FF9933, #FFFFFF, #138808)'}} />
+              <CardContent className="relative flex items-center gap-4 p-5">
                 <div className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-xl ${stat.bg}`}>
-                  <stat.icon className={`h-6 w-6 ${stat.color}`} />
+                  <span className="text-xl">{stat.emoji}</span>
                 </div>
                 <div className="min-w-0">
                   <p className="text-2xl font-bold md:text-3xl dark:text-gray-100">{stat.value}</p>
@@ -669,7 +718,7 @@ export default function DashboardView() {
                   onClick={() => setCurrentView(action.view)}
                 >
                   <div className={`flex h-10 w-10 items-center justify-center rounded-xl ${action.bg} transition-transform group-hover:scale-110`}>
-                    <action.icon className={`h-5 w-5 ${action.color}`} />
+                    <span className="text-lg">{action.emoji}</span>
                   </div>
                   <span className="text-xs font-medium">{action.label}</span>
                 </Button>
@@ -703,6 +752,69 @@ export default function DashboardView() {
                   </div>
                 );
               })}
+            </div>
+          </CardContent>
+        </Card>
+      </motion.div>
+
+      {/* ── Success Stories ──────────────────────────────────────── */}
+      <motion.div variants={itemVariants}>
+        <Card className="dark:bg-gray-900">
+          <CardHeader className="pb-2">
+            <CardTitle className="text-base font-semibold md:text-lg dark:text-gray-100 flex items-center gap-2">
+              Success Stories / सफलता की कहानियाँ 🌟
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="grid gap-4 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3">
+              {successStories.map((story) => (
+                <div
+                  key={story.name}
+                  className="relative flex flex-col gap-3 rounded-lg border-2 p-4 transition-all hover:shadow-md hover:-translate-y-0.5"
+                  style={{
+                    borderImage: 'linear-gradient(to right, #FF9933, white, #138808) 1',
+                    borderWidth: '2px',
+                    borderStyle: 'solid',
+                  }}
+                >
+                  {/* Emoji + Name + State */}
+                  <div className="flex items-center gap-3">
+                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-emerald-50 text-xl dark:bg-emerald-900/30">
+                      {story.emoji}
+                    </div>
+                    <div className="min-w-0">
+                      <p className="text-sm font-semibold dark:text-gray-100">{story.name}</p>
+                      <p className="text-xs text-muted-foreground">{story.state}</p>
+                    </div>
+                  </div>
+
+                  {/* Scheme + Benefit */}
+                  <div className="flex items-center justify-between gap-2">
+                    <Badge
+                      variant="secondary"
+                      className="text-[10px] bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400"
+                    >
+                      {story.scheme}
+                    </Badge>
+                    <span className="text-xs font-semibold text-emerald-600 dark:text-emerald-400">
+                      {story.benefit}
+                    </span>
+                  </div>
+
+                  {/* Quote */}
+                  <div className="flex items-start gap-2 rounded-md bg-muted/50 p-2.5 dark:bg-gray-800/50">
+                    <Quote className="mt-0.5 h-4 w-4 shrink-0 text-emerald-500/60" />
+                    <p className="text-xs leading-relaxed text-muted-foreground italic">
+                      {story.quote}
+                    </p>
+                  </div>
+
+                  {/* Trophy badge */}
+                  <div className="absolute -right-1 -top-1 flex h-6 w-6 items-center justify-center rounded-full bg-amber-100 text-sm dark:bg-amber-900/40">
+                    🏆
+                  </div>
+                </div>
+              ))}
             </div>
           </CardContent>
         </Card>

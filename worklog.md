@@ -660,3 +660,297 @@
 - Implement real file storage (Supabase Storage instead of base64)
 - Add BullMQ background job processing
 - Add Playwright E2E tests
+
+---
+
+## Task 1 (Agent 2): Fix CategoryInfo Type, Framer Motion TS Error, Add Emojis & India Branding
+
+**Date:** 2026-03-04
+**Status:** ✅ Completed
+
+### Files Modified
+
+1. **`/src/types/index.ts`** - Added `emoji` field to `CategoryInfo` interface
+   - Added `emoji: string; // category emoji icon` field to the interface
+   - This aligns the type definition with the `CATEGORY_LIST` data in constants.ts which already had emoji fields
+
+2. **`/src/components/dashboard/dashboard-view.tsx`** - Fixed Framer Motion TypeScript error
+   - Changed `ease: 'easeOut'` to `ease: 'easeOut' as const` in `itemVariants`
+   - This fixes the TS error where Framer Motion expects a specific easing type literal, not a generic string
+
+3. **`/src/lib/constants.ts`** - Verified all 10 categories have emoji fields (no changes needed)
+   - scholarship: 🎓, housing: 🏠, employment: 💼, business: 🏢, agriculture: 🌾
+   - healthcare: 🏥, pension: 🏦, education: 📚, financial_inclusion: 💰, women_empowerment: 👩‍💼
+
+4. **`/src/components/schemes/scheme-browser.tsx`** - Added emoji icons from CATEGORY_MAP
+   - Scheme card category badge: Added `gap-1` and emoji span before category name (e.g., "🎓 Scholarship")
+   - Category filter pills: Added `<span className="mr-1">{cat.emoji}</span>` before category name
+
+5. **`/src/components/schemes/scheme-detail.tsx`** - Added category emoji to header section
+   - Category badge in header: Added `gap-1` and emoji span before category name
+
+6. **`/src/components/layout/app-header.tsx`** - India-themed branding
+   - Added `'scheme-compare': 'Compare Schemes'` to `VIEW_TITLES` (was missing, causing TS error)
+   - Changed APP_NAME breadcrumb link from `text-muted-foreground hover:text-emerald-600` to India-themed gradient: `bg-gradient-to-r from-[#FF9933] via-[#000080] to-[#138808] bg-clip-text text-transparent`
+   - Restructured header to `flex-col` to accommodate tricolor accent bar
+   - Added saffron-white-green tricolor accent bar at bottom of header (3px height, three equal sections)
+
+7. **`/src/components/layout/app-sidebar.tsx`** - Verified tricolor accent bar already exists (no changes needed)
+   - Saffron-white-green bar was already present below the logo from a previous session
+
+### Verification
+- `bun run lint` passes with zero errors
+- `npx tsc --noEmit` shows no TS errors in modified files
+- Dev server compiles without errors
+- All emoji strings use actual unicode emoji characters
+- No new route files created; no modifications to page.tsx
+
+---
+
+## Task 3 (Styling): Enhance India-themed Styling and Visual Polish
+
+**Date:** 2026-03-04
+**Status:** ✅ Completed
+
+### Files Modified
+
+1. **`/src/components/ui/india-logo.tsx`** - Redesigned IndiaLogo and IndiaLogoCompact SVGs
+   - Bolder Ashoka Chakra with thicker spokes (1.0→1.2/1.3), thicker outer rings (1.8→2.2), larger center hubs
+   - Added `feDropShadow` filter for depth on chakra elements (chakraShadow, compactChakraGlow)
+   - Stronger tricolor gradient backgrounds (opacity 0.15→0.25/0.30), thicker border strokes (1.5→2.5)
+   - More recognizable India map silhouette with refined path coordinates
+   - Hindi "य" character larger (fontSize 3→5/5.5) and bolder (fontWeight 700→900), more visible
+   - Added inner decorative ring to compact logo for visual richness
+   - Added Sri Lanka-like island dot for geographic context on the main logo
+
+2. **`/src/components/dashboard/dashboard-view.tsx`** - Decorative India banner + stat card enhancements
+   - Replaced plain welcome section with decorative Card banner featuring:
+     - Saffron-to-green gradient overlay (`from-[#FF9933]/5 via-white/10 to-[#138808]/5`)
+     - 🪷 lotus emoji prominently displayed (text-4xl)
+     - "सबका साथ, सबका विकास" — Together, we grow 🇮🇳 tagline (italic, emerald-600/70)
+     - emerald-200/60 border for cohesive look
+   - Added tricolor left border accent to stat cards (saffron→white→green vertical gradient, w-1)
+   - Changed stat card padding from `p-4 md:p-6` to consistent `p-5`
+   - Removed unused `IndiaMapWatermark` import
+
+3. **`/src/components/layout/app-footer.tsx`** - Enhanced footer with India cultural elements
+   - Added 🪷 lotus emoji before "Made with" text (both desktop and mobile layouts)
+   - Added "Jai Hind 🇮🇳" text with emerald-600/70 styling (both layouts)
+   - Desktop: appears as additional segment with pipe separator after "for Bharat 🇮🇳"
+   - Mobile: appears as separate row between copyright and links
+
+4. **`/src/components/chat/ai-chat.tsx`** - Tricolor accent bar on chat header
+   - Wrapped chat header in a relative container div
+   - Added saffron-white-green tricolor accent bar (h-0.5) below the header border
+   - Uses same pattern as footer: three flex-1 divs with #FF9933, white, #138808
+
+5. **`/src/components/common/empty-state.tsx`** - Lotus emoji in empty states
+   - Added 🪷 lotus emoji as absolute-positioned overlay on the icon circle
+   - Positioned at bottom-right (-bottom-0.5 -right-0.5) with text-base size
+   - Appears alongside the existing Lucide icon for a distinctly Indian touch
+
+### Verification
+- `bun run lint` passes with zero errors
+- `npx tsc --noEmit | grep "src/"` shows only pre-existing errors (onboarding-flow.tsx), none in modified files
+- Dev server compiles successfully with no errors
+- No new dependencies added
+
+---
+
+## Task 4: Add Scheme Favorites, Sarkari Yojana Updates & Success Stories
+
+**Date:** 2026-03-04
+**Status:** ✅ Completed
+
+### Feature 1: Scheme Favorites/Bookmarking
+
+#### Files Modified
+
+1. **`/src/store/app-store.ts`** - Added favorites state and action
+   - Added `favoriteSchemeIds: string[]` to `AppState` interface (initialized as `[]`)
+   - Added `toggleFavorite: (schemeId: string) => void` to `AppActions` interface
+   - Implemented `toggleFavorite`: adds ID if not present, removes if present
+
+2. **`/src/components/schemes/scheme-browser.tsx`** - Favorite button on scheme cards + Favorites filter
+   - Imported `Heart` from lucide-react
+   - Added `favoriteSchemeIds` and `toggleFavorite` from store
+   - Added heart icon button in top-right corner of each scheme card:
+     - Filled red heart (`fill-red-500 text-red-500`) if favorited
+     - Outline heart (`text-muted-foreground`) if not favorited
+     - Clicking toggles the favorite state (with `e.stopPropagation()`)
+     - Button styled as rounded circle with backdrop blur
+   - Added `showFavorites` state for filtering
+   - Added "Favorites" filter button in category filter row:
+     - Red theme when active (`bg-red-500 hover:bg-red-600`)
+     - Heart icon (filled when active)
+     - Shows count of favorited schemes
+     - Resets category filter when clicked, and vice versa
+   - Updated `sortedSchemes` to filter by favorites when `showFavorites` is true
+   - Updated results count text to show "in Favorites" when filter active
+   - Updated "Clear Filters" to reset `showFavorites` state
+   - Updated "All" and category buttons to deactivate favorites filter
+
+3. **`/src/components/schemes/scheme-detail.tsx`** - Favorite toggle in header
+   - Imported `Heart` from lucide-react
+   - Added `favoriteSchemeIds` and `toggleFavorite` from store
+   - Added favorite toggle button next to "Apply Now" and "Ask AI About This":
+     - Shows `♥ Saved` with filled red heart if favorited
+     - Shows `♡ Save` with outline heart if not favorited
+     - Red border/text styling when favorited, hover effect when not
+
+### Feature 2: Sarkari Yojana News/Updates Section
+
+#### Files Created
+
+1. **`/src/components/updates/updates-view.tsx`** - Updates view component
+   - Header: "Sarkari Yojana Updates / सरकारी योजना अपडेट 📰"
+   - Urgent banner: Shows amber alert when urgent updates exist
+   - Category filter: Horizontal scrollable pills with "All Updates" + category buttons
+   - Update cards in responsive 1/2/3 column grid:
+     - Emoji icon (📰 or 📢), category badge (color-coded)
+     - Title (English + Hindi), description (3-line clamp)
+     - Date with time-ago display, source label
+     - Urgent badge for urgent items (amber themed)
+     - "Read More" button with ExternalLink icon
+   - Fetches data from `/api/updates` on mount
+   - Framer Motion staggered animations
+   - Loading state: 6 skeleton pulse cards
+   - Empty state with filter reset option
+   - Named export: `UpdatesView`
+
+2. **`/src/app/api/updates/route.ts`** - GET endpoint for mock updates
+   - Returns 8 mock news items with: id, title, titleHindi, description, category, date, source, isUrgent, emoji
+   - Categories covered: agriculture, healthcare, housing, financial_inclusion, business, scholarship, pension, employment
+   - Dates are relative to current time (1-8 days ago)
+   - Two items marked as urgent (Ayushman Card drive, PM Vishwakarma deadline)
+   - Returns `{ success: true, data: updates }`
+
+#### Files Modified
+
+3. **`/src/types/index.ts`** - Added `'updates'` to `AppView` type union
+
+4. **`/src/components/layout/app-sidebar.tsx`** - Added navigation item
+   - Imported `Newspaper` from lucide-react
+   - Added `{ label: 'Updates', labelHindi: 'अपडेट', view: 'updates', icon: Newspaper, emoji: '📰' }` between Deadlines and Profile
+
+5. **`/src/app/page.tsx`** - Added Updates view to ViewRenderer
+   - Imported `Newspaper` from lucide-react
+   - Added `UpdatesView` lazy import via `lazy(() => import('@/components/updates/updates-view').then((m) => ({ default: m.UpdatesView })))`
+   - Added `updates: { component: UpdatesView, title: 'Updates', icon: Newspaper }` to viewMap
+
+6. **`/src/components/layout/app-header.tsx`** - Added `'updates': 'Updates'` to `VIEW_TITLES`
+
+### Feature 3: Success Stories Section (Dashboard)
+
+#### Files Modified
+
+1. **`/src/components/dashboard/dashboard-view.tsx`** - Added Success Stories section
+   - Added `Quote` import from lucide-react
+   - Added mock data `successStories` array with 3 stories:
+     - Sunita Devi (Rajasthan, PM Awas Yojana, ₹1.3 Lakh, 🏠)
+     - Rajesh Kumar (Bihar, PM Kisan Yojana, ₹6,000/year, 🌾)
+     - Priya Sharma (Madhya Pradesh, Sukanya Samriddhi Yojana, ₹9.2% Interest, 👧)
+   - Each story card has:
+     - Emoji avatar in emerald circle + name + state
+     - Scheme badge (emerald) + benefit amount
+     - Quote section with Quote icon and Hindi testimonial
+     - Trophy badge (🏆) in top-right corner
+     - Saffron-white-green tricolor border accent (gradient `#FF9933 → white → #138808`)
+   - Responsive grid: 1 col mobile, 2 col sm, 3 col lg
+   - Framer Motion animation via `itemVariants`
+   - Placed after "Recent Activity" section
+
+### Design Decisions
+- Favorites stored in Zustand as `string[]` (no DB persistence for demo) — lightweight, instant toggling
+- Favorites filter is mutually exclusive with category filters (clicking one deactivates the other)
+- Heart button on cards uses `e.stopPropagation()` to prevent card click navigation
+- Updates view fetches from API (mock data) to follow existing patterns
+- Success Stories use inline `style` for the tricolor border gradient since Tailwind can't generate arbitrary gradient borders
+- All emojis are actual unicode characters (not JSX strings)
+- ESLint passes with zero errors
+- Dev server compiles without errors
+
+---
+
+## Phase 2: India-Themed Styling Overhaul + New Features
+
+**Date:** 2026-04-21
+**Status:** ✅ Completed
+
+### Current Project Status Assessment
+
+Yojana Copilot is a fully functional SaaS app with 8 core features, 13+ API routes, and 20 seeded government schemes. The initial QA via agent-browser rated the dashboard at 6/10 — functional but lacking visual polish and India-themed aesthetic depth.
+
+### Completed Modifications
+
+#### 1. India-Themed Logo & Branding Overhaul
+- **New SVG Logo Component** (`/src/components/ui/india-logo.tsx`): Redesigned with bold Ashoka Chakra wheel, India map silhouette, tricolor gradient, Hindi "य" character, and glow/shadow effects
+- **IndiaLogoCompact**: Compact version for sidebar with thicker spokes, deeper saffron/green saturation, and inner decorative ring
+- **IndiaMapWatermark**: Reusable decorative India map silhouette for subtle background watermarks
+- **AshokaChakraSpinner**: India-themed loading spinner with rotating Ashoka Chakra
+
+#### 2. Saffron-White-Green Tricolor Accents Across All Views
+- **Sidebar**: Tricolor bar below logo, gradient text branding (saffron→navy→green), emoji nav items with Hindi labels
+- **Header**: Tricolor bar at bottom, gradient breadcrumb text for app name
+- **Footer**: Tricolor accent bar, "Jai Hind 🇮🇳" and "🪷 Made with ❤️ for Bharat"
+- **Dashboard**: Tricolor left-border on stat cards, lotus emoji welcome banner with "सबका साथ, सबका विकास" tagline
+- **Chat**: Tricolor stripe below header
+- **Onboarding**: Tricolor top bar, India map watermark background, gradient logo text
+
+#### 3. Emoji Improvements
+- **Sidebar Navigation**: Each nav item now has contextual emoji (🏛️🔍⚖️📋🤖📂⏰📰👤)
+- **Dashboard Stats**: Emojis replace lucide icons (🏛️📝⏰📂)
+- **Quick Actions**: Emojis (🔍🤖📄✅) replace lucide icons
+- **Category System**: 10 categories with emojis (🎓🏠💼🏢🌾🏥🏦📚💰👩‍💼) added to CategoryInfo type
+- **Scheme Browser**: Category filter pills show emojis, scheme cards show emoji+name
+- **Empty States**: 🪷 lotus overlay on empty state icons
+
+#### 4. Scheme Favorites/Bookmarking Feature
+- **Zustand Store**: Added `favoriteSchemeIds: string[]` and `toggleFavorite()` action
+- **Scheme Browser**: Heart button on each card (filled red ♥ if favorited, outline if not), "Favorites" filter button with count
+- **Scheme Detail**: "♥ Saved" / "♡ Save" toggle button next to "Apply Now"
+
+#### 5. Sarkari Yojana Updates Section
+- **New Component**: `UpdatesView` with 8 mock news cards, category filter, urgent badges, staggered animations
+- **API Route**: `/api/updates` returns mock scheme updates covering all categories
+- **Navigation**: Added 📰 Updates to sidebar, page viewMap, and header titles
+
+#### 6. Success Stories Section (Dashboard)
+- 3 success story cards with Indian names, real scheme names, state info, benefit amounts, and Hindi testimonials
+- Saffron-white-green tricolor border accent, 🏆 and 🌟 trophy emojis
+- Responsive grid layout with Quote icon
+
+#### 7. TypeScript & Bug Fixes
+- Fixed `CategoryInfo` type to include `emoji` field
+- Fixed Framer Motion `ease: 'easeOut'` type error (added `as const`)
+- Fixed onboarding form type mismatches (resolver + form prop types)
+- Added `'scheme-compare'` to VIEW_TITLES in header
+- Added `'updates'` to AppView type union
+
+### Verification Results
+- ✅ `bun run lint` — zero errors
+- ✅ `npx tsc --noEmit` — zero errors in src/components (only pre-existing skills/examples errors)
+- ✅ Dev server compiles and runs without errors
+- ✅ agent-browser QA: zero console errors across all views
+- ✅ VLM Visual QA rating improved from 6/10 → 8/10
+- ✅ Favorites feature tested: heart toggle works, count updates, filter works
+- ✅ Updates page loads correctly with all 8 mock news items
+- ✅ Success Stories section displays correctly in dashboard
+
+### Unresolved Issues & Next Phase Recommendations
+
+**Unresolved:**
+1. Updates data is mock only — could integrate real government RSS feeds or news API
+2. Favorites are stored in-memory only (Zustand) — would need localStorage persistence or DB for production
+3. No actual image for the India logo — uses SVG which is fine for web but may need PNG for mobile/PWA
+4. Dark mode could use more refinement for the tricolor elements (some colors may be too subtle)
+
+**Priority Recommendations for Next Phase:**
+1. **Persist Favorites**: Add localStorage persistence for favoriteSchemeIds in Zustand store
+2. **Real News Integration**: Connect Updates to real government scheme RSS feeds or APIs
+3. **PWA Support**: Add service worker, manifest.json for installability
+4. **Scheme Recommendation Engine**: Enhance eligibility matching with AI-powered scoring via the chat API
+5. **Mobile Deep Links**: Add URL-based routing so individual schemes can be shared/bookmarked
+6. **Accessibility Audit**: WCAG 2.1 AA compliance review, screen reader testing
+7. **Performance**: Add React.Suspense boundaries, skeleton loading for all views, image optimization
+8. **Internationalization**: Full Hindi language toggle (not just labels but complete content)

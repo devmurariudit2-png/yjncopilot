@@ -14,7 +14,9 @@ import {
   Sparkles,
   Loader2,
   GitCompare,
+  Newspaper,
 } from 'lucide-react';
+import { IndiaLogo, AshokaChakraSpinner } from '@/components/ui/india-logo';
 
 import { useAppStore } from '@/store/app-store';
 import type { AppView } from '@/types';
@@ -54,6 +56,9 @@ const ProfileView = lazy(() =>
 );
 const FormCopilot = lazy(() =>
   import('@/components/form-filling/form-copilot').then((m) => ({ default: m.FormCopilot }))
+);
+const UpdatesView = lazy(() =>
+  import('@/components/updates/updates-view').then((m) => ({ default: m.UpdatesView }))
 );
 
 // =============================================================================
@@ -133,6 +138,7 @@ function ViewRenderer({ view }: { view: AppView }) {
     deadlines: { component: DeadlinesView, title: 'Deadlines', icon: Clock },
     profile: { component: ProfileView, title: 'Profile', icon: User },
     'form-filling': { component: FormCopilot, title: 'Form Assistant', icon: FileEdit },
+    updates: { component: UpdatesView, title: 'Updates', icon: Newspaper },
   };
 
   const viewConfig = viewMap[view];
@@ -240,19 +246,23 @@ export default function Home() {
   // Show loading while initializing
   if (initializing) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-gradient-to-br from-emerald-50 via-white to-teal-50 dark:from-gray-950 dark:via-gray-900 dark:to-emerald-950/30">
+      <div className="flex min-h-screen items-center justify-center bg-gradient-to-br from-emerald-50 via-white to-teal-50 dark:from-gray-950 dark:via-gray-900 dark:to-emerald-950/30 relative overflow-hidden">
+        {/* Saffron-White-Green top accent */}
+        <div className="absolute top-0 flex h-1 w-full">
+          <div className="h-full flex-1 bg-[#FF9933]" />
+          <div className="h-full flex-1 bg-white dark:bg-gray-300" />
+          <div className="h-full flex-1 bg-[#138808]" />
+        </div>
         <motion.div
           initial={{ opacity: 0, scale: 0.9 }}
           animate={{ opacity: 1, scale: 1 }}
           className="flex flex-col items-center gap-4"
         >
-          <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-600 shadow-lg shadow-emerald-200 dark:shadow-emerald-900/30">
-            <Sparkles className="h-7 w-7 text-white" />
-          </div>
+          <IndiaLogo size={56} animated />
           <div className="flex items-center gap-2">
-            <Loader2 className="h-5 w-5 animate-spin text-emerald-500" />
+            <AshokaChakraSpinner size={20} className="text-emerald-500" />
             <span className="text-sm font-medium text-muted-foreground">
-              Loading Yojana Copilot...
+              Loading Yojana Copilot... 🇮🇳
             </span>
           </div>
         </motion.div>

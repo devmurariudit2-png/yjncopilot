@@ -16,6 +16,7 @@ import {
   IndianRupee,
   AlertCircle,
   MessageSquare,
+  Heart,
 } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -166,6 +167,8 @@ export default function SchemeDetail() {
   const selectScheme = useAppStore((s) => s.selectScheme);
   const addChatMessage = useAppStore((s) => s.addChatMessage);
   const addApplication = useAppStore((s) => s.addApplication);
+  const favoriteSchemeIds = useAppStore((s) => s.favoriteSchemeIds);
+  const toggleFavorite = useAppStore((s) => s.toggleFavorite);
 
   const [aiExplanation, setAiExplanation] = useState<string | null>(null);
   const [aiLoading, setAiLoading] = useState(false);
@@ -251,6 +254,7 @@ export default function SchemeDetail() {
   const cat = CATEGORY_MAP[scheme.category];
   const daysRemaining = getDaysRemaining(scheme.deadline);
   const hasProfile = !!profile;
+  const isFavorite = favoriteSchemeIds.includes(scheme.id);
 
   // AI Explanation
   const fetchAIExplanation = async () => {
@@ -351,7 +355,8 @@ export default function SchemeDetail() {
         <div className="min-w-0 flex-1 space-y-2">
           <div className="flex flex-wrap items-center gap-2">
             {cat && (
-              <Badge variant="secondary" className={`${cat.color} text-white`}>
+              <Badge variant="secondary" className={`${cat.color} text-white gap-1`}>
+                <span>{cat.emoji}</span>
                 {cat.name}
               </Badge>
             )}
@@ -395,6 +400,18 @@ export default function SchemeDetail() {
               <MessageSquare className="mr-2 h-4 w-4" />
               <span className="hidden sm:inline">Ask AI About This</span>
               <span className="sm:hidden">Ask AI</span>
+            </Button>
+            <Button
+              variant="outline"
+              onClick={() => toggleFavorite(scheme.id)}
+              className={`min-h-11 ${
+                isFavorite
+                  ? 'border-red-200 text-red-600 hover:bg-red-50 dark:border-red-800 dark:text-red-400 dark:hover:bg-red-950/30'
+                  : 'hover:text-red-500'
+              }`}
+            >
+              <Heart className={`mr-2 h-4 w-4 ${isFavorite ? 'fill-red-500' : ''}`} />
+              {isFavorite ? '♥ Saved' : '♡ Save'}
             </Button>
           </div>
         </div>

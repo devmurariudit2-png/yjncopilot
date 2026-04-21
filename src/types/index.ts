@@ -17,7 +17,8 @@ export type AppView =
   | 'documents'
   | 'deadlines'
   | 'profile'
-  | 'form-filling';
+  | 'form-filling'
+  | 'updates';
 
 // -----------------------------------------------------------------------------
 // Scheme Categories
@@ -207,6 +208,7 @@ export interface CategoryInfo {
   nameHindi: string;
   icon: string; // lucide icon name
   color: string; // tailwind color class
+  emoji: string; // category emoji icon
 }
 
 // -----------------------------------------------------------------------------

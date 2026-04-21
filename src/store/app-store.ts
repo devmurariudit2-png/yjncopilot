@@ -47,6 +47,9 @@ interface AppState {
   // Search / filter state
   searchQuery: string;
   activeCategory: CategoryType | null;
+
+  // Favorites
+  favoriteSchemeIds: string[];
 }
 
 // =============================================================================
@@ -92,6 +95,9 @@ interface AppActions {
   searchSchemes: (query: string) => void;
   filterByCategory: (category: CategoryType | null) => void;
   getEligibleSchemes: () => Scheme[];
+
+  // Favorites
+  toggleFavorite: (schemeId: string) => void;
 }
 
 // =============================================================================
@@ -241,6 +247,8 @@ export const useAppStore = create<AppState & AppActions>((set, get) => ({
 
   searchQuery: '',
   activeCategory: null,
+
+  favoriteSchemeIds: [],
 
   // ---- Navigation ----
 
@@ -423,4 +431,16 @@ export const useAppStore = create<AppState & AppActions>((set, get) => ({
       .filter((s) => (s.matchScore ?? 0) >= 50)
       .sort((a, b) => (b.matchScore ?? 0) - (a.matchScore ?? 0));
   },
+
+  // ---- Favorites ----
+
+  toggleFavorite: (schemeId) =>
+    set((state) => {
+      const isFavorite = state.favoriteSchemeIds.includes(schemeId);
+      return {
+        favoriteSchemeIds: isFavorite
+          ? state.favoriteSchemeIds.filter((id) => id !== schemeId)
+          : [...state.favoriteSchemeIds, schemeId],
+      };
+    }),
 }));

@@ -28,6 +28,7 @@ import {
   APP_NAME,
   APP_NAME_HINDI,
 } from '@/lib/constants';
+import { IndiaLogo, IndiaMapWatermark } from '@/components/ui/india-logo';
 import type { UserProfile } from '@/types';
 
 import { Button } from '@/components/ui/button';
@@ -128,7 +129,7 @@ export function OnboardingFlow() {
   const { setProfile, setOnboarded, setCurrentView, userId } = useAppStore();
 
   const form = useForm<FormData>({
-    resolver: zodResolver(fullSchema),
+    resolver: zodResolver(fullSchema) as any,
     defaultValues: {
       name: '',
       email: '',
@@ -193,19 +194,17 @@ export function OnboardingFlow() {
 
       if (res.ok) {
         const data = await res.json();
-        const profile: UserProfile = {
+        setProfile({
           ...values,
           id: data.data?.id,
           userId,
-        };
-        setProfile(profile);
+        } as UserProfile);
       } else {
         // If profile creation fails, set profile locally anyway
-        const profile: UserProfile = {
+        setProfile({
           ...values,
           userId,
-        };
-        setProfile(profile);
+        } as UserProfile);
       }
 
       setOnboarded(true);
@@ -221,18 +220,25 @@ export function OnboardingFlow() {
   const values = form.getValues();
 
   return (
-    <div className="flex min-h-screen flex-col bg-gradient-to-br from-emerald-50 via-white to-teal-50 dark:from-gray-950 dark:via-gray-900 dark:to-emerald-950/30">
+    <div className="flex min-h-screen flex-col bg-gradient-to-br from-emerald-50 via-white to-teal-50 dark:from-gray-950 dark:via-gray-900 dark:to-emerald-950/30 relative overflow-hidden">
+      {/* India map watermark background */}
+      <IndiaMapWatermark />
+      {/* Saffron-White-Green top accent */}
+      <div className="flex h-1 w-full">
+        <div className="h-full flex-1 bg-[#FF9933]" />
+        <div className="h-full flex-1 bg-white dark:bg-gray-300" />
+        <div className="h-full flex-1 bg-[#138808]" />
+      </div>
       {/* Top progress bar */}
       <div className="sticky top-0 z-10 bg-background/60 backdrop-blur-lg">
         <div className="mx-auto max-w-2xl px-4 py-4 sm:px-6">
           {/* Logo */}
           <div className="mb-4 flex items-center gap-2">
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-emerald-500 to-teal-600">
-              <Sparkles className="h-4 w-4 text-white" />
-            </div>
-            <span className="text-sm font-bold text-emerald-700 dark:text-emerald-400">
+            <IndiaLogo size={32} />
+            <span className="text-sm font-bold bg-gradient-to-r from-[#FF9933] via-[#000080] to-[#138808] bg-clip-text text-transparent">
               {APP_NAME}
             </span>
+            <span className="text-xs">🇮🇳</span>
           </div>
 
           {/* Progress */}
@@ -281,13 +287,13 @@ export function OnboardingFlow() {
           className="mb-6 text-center"
         >
           <h1 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
-            Welcome to {APP_NAME}
+            🙏 Namaste! Welcome to {APP_NAME}
           </h1>
           <p className="mt-1 text-sm text-emerald-600 dark:text-emerald-400">
-            {APP_NAME_HINDI} में आपका स्वागत है
+            {APP_NAME_HINDI} में आपका स्वागत है 🪷
           </p>
           <p className="mt-3 text-sm text-muted-foreground">
-            Tell us about yourself so we can find the best government schemes for you
+            Tell us about yourself so we can find the best government schemes for you 🎯
           </p>
         </motion.div>
 
@@ -365,7 +371,7 @@ export function OnboardingFlow() {
 
       {/* Footer */}
       <footer className="py-4 text-center text-xs text-muted-foreground">
-        Made with care for the people of India
+        Made with ❤️ for the people of Bharat 🇮🇳
       </footer>
     </div>
   );
@@ -400,7 +406,7 @@ function StepContent({
 // Step 1: Personal Details
 // =============================================================================
 
-function Step1Form({ form }: { form: ReturnType<typeof useForm<FormData>> }) {
+function Step1Form({ form }: { form: any }) {
   return (
     <div className="space-y-5">
       <div>
@@ -544,7 +550,7 @@ function Step1Form({ form }: { form: ReturnType<typeof useForm<FormData>> }) {
 // Step 2: Social & Location
 // =============================================================================
 
-function Step2Form({ form }: { form: ReturnType<typeof useForm<FormData>> }) {
+function Step2Form({ form }: { form: any }) {
   return (
     <div className="space-y-5">
       <div>
@@ -659,7 +665,7 @@ function Step2Form({ form }: { form: ReturnType<typeof useForm<FormData>> }) {
 // Step 3: Education & Occupation
 // =============================================================================
 
-function Step3Form({ form }: { form: ReturnType<typeof useForm<FormData>> }) {
+function Step3Form({ form }: { form: any }) {
   return (
     <div className="space-y-5">
       <div>

@@ -66,12 +66,14 @@ const VIEW_TITLES: Record<AppView, string> = {
   dashboard: 'Dashboard',
   schemes: 'Schemes',
   'scheme-detail': 'Scheme Details',
+  'scheme-compare': 'Compare Schemes',
   applications: 'My Applications',
   chat: 'AI Copilot',
   documents: 'Documents',
   deadlines: 'Deadlines',
   profile: 'Profile',
   'form-filling': 'Form Assistant',
+  updates: 'Updates',
 };
 
 const VIEW_PARENTS: Partial<Record<AppView, { label: string; view: AppView }>> = {
@@ -363,7 +365,8 @@ export function AppHeader() {
     : 'DU';
 
   return (
-    <header className="sticky top-0 z-30 flex h-14 items-center gap-2 border-b border-border/40 bg-background/80 px-4 backdrop-blur-lg sm:px-6">
+    <header className="sticky top-0 z-30 flex flex-col">
+      <div className="flex h-14 items-center gap-2 border-b border-border/40 bg-background/80 px-4 backdrop-blur-lg sm:px-6">
       {/* Mobile hamburger + sidebar trigger */}
       <div className="flex items-center gap-2">
         <Button
@@ -385,7 +388,7 @@ export function AppHeader() {
             <BreadcrumbItem>
               <BreadcrumbLink
                 onClick={() => setCurrentView('dashboard')}
-                className="cursor-pointer text-muted-foreground hover:text-emerald-600"
+                className="cursor-pointer bg-gradient-to-r from-[#FF9933] via-[#000080] to-[#138808] bg-clip-text text-transparent hover:from-[#e68a2e] hover:via-[#0000a0] hover:to-[#0f7a06]"
               >
                 {APP_NAME}
               </BreadcrumbLink>
@@ -564,6 +567,13 @@ export function AppHeader() {
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
+      </div>
+      </div>
+      {/* Saffron-White-Green tricolor accent bar */}
+      <div className="flex h-[3px] w-full shrink-0">
+        <div className="h-full flex-1 bg-[#FF9933]" />
+        <div className="h-full flex-1 bg-white dark:bg-gray-300" />
+        <div className="h-full flex-1 bg-[#138808]" />
       </div>
     </header>
   );

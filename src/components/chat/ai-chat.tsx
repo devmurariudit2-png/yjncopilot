@@ -150,37 +150,45 @@ export function AIChat() {
   return (
     <div className="flex h-full flex-col bg-background">
       {/* Chat Header */}
-      <div className="flex items-center justify-between border-b px-4 py-3 sm:px-6">
-        <div className="flex items-center gap-3">
-          <div className="flex size-10 items-center justify-center rounded-xl bg-emerald-100 dark:bg-emerald-900/30">
-            <Sparkles className="size-5 text-emerald-600 dark:text-emerald-400" />
+      <div className="relative">
+        <div className="flex items-center justify-between border-b px-4 py-3 sm:px-6">
+          <div className="flex items-center gap-3">
+            <div className="flex size-10 items-center justify-center rounded-xl bg-emerald-100 dark:bg-emerald-900/30">
+              <Sparkles className="size-5 text-emerald-600 dark:text-emerald-400" />
+            </div>
+            <div>
+              <h2 className="flex items-center gap-2 text-lg font-semibold">
+                AI Copilot
+                <Badge
+                  variant="secondary"
+                  className="bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400"
+                >
+                  <Bot className="mr-1 size-3" />
+                  AI
+                </Badge>
+              </h2>
+              <p className="text-sm text-muted-foreground">
+                Ask me about any government scheme
+              </p>
+            </div>
           </div>
-          <div>
-            <h2 className="flex items-center gap-2 text-lg font-semibold">
-              AI Copilot
-              <Badge
-                variant="secondary"
-                className="bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400"
-              >
-                <Bot className="mr-1 size-3" />
-                AI
-              </Badge>
-            </h2>
-            <p className="text-sm text-muted-foreground">
-              Ask me about any government scheme
-            </p>
-          </div>
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={clearChat}
+            className="text-muted-foreground hover:text-destructive"
+            disabled={chatMessages.length === 0}
+          >
+            <Trash2 className="mr-1.5 size-4" />
+            Clear
+          </Button>
         </div>
-        <Button
-          variant="ghost"
-          size="sm"
-          onClick={clearChat}
-          className="text-muted-foreground hover:text-destructive"
-          disabled={chatMessages.length === 0}
-        >
-          <Trash2 className="mr-1.5 size-4" />
-          Clear
-        </Button>
+        {/* Saffron-White-Green tricolor accent bar */}
+        <div className="flex h-0.5 w-full">
+          <div className="h-full flex-1 bg-[#FF9933]" />
+          <div className="h-full flex-1 bg-white dark:bg-gray-400" />
+          <div className="h-full flex-1 bg-[#138808]" />
+        </div>
       </div>
 
       {/* Chat Messages Area */}

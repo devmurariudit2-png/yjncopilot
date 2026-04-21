@@ -8,6 +8,7 @@ import {
   Clock,
   ArrowUpDown,
   ArrowLeftRight,
+  Heart,
 } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -102,8 +103,11 @@ function MatchCircle({ score }: { score: number }) {
 function SchemeCard({ scheme, hasProfile }: { scheme: Scheme; hasProfile: boolean }) {
   const selectScheme = useAppStore((s) => s.selectScheme);
   const setCurrentView = useAppStore((s) => s.setCurrentView);
+  const favoriteSchemeIds = useAppStore((s) => s.favoriteSchemeIds);
+  const toggleFavorite = useAppStore((s) => s.toggleFavorite);
   const cat = CATEGORY_MAP[scheme.category];
   const daysRemaining = getDaysRemaining(scheme.deadline);
+  const isFavorite = favoriteSchemeIds.includes(scheme.id);
 
   return (
     <motion.div
@@ -113,12 +117,31 @@ function SchemeCard({ scheme, hasProfile }: { scheme: Scheme; hasProfile: boolea
       exit={{ opacity: 0, y: -12 }}
       transition={{ duration: 0.3 }}
     >
-      <Card className="group flex h-full flex-col overflow-hidden transition-all hover:shadow-md hover:-translate-y-0.5 dark:bg-gray-900 dark:border-gray-700">
+      <Card className="group relative flex h-full flex-col overflow-hidden transition-all hover:shadow-md hover:-translate-y-0.5 dark:bg-gray-900 dark:border-gray-700">
         <CardContent className="flex flex-1 flex-col gap-3 p-4 md:p-5">
+          {/* Favorite button - top right corner */}
+          <button
+            onClick={(e) => {
+              e.stopPropagation();
+              toggleFavorite(scheme.id);
+            }}
+            className="absolute right-3 top-3 z-10 flex h-8 w-8 items-center justify-center rounded-full bg-white/80 backdrop-blur-sm transition-all hover:bg-white hover:scale-110 dark:bg-gray-800/80 dark:hover:bg-gray-800"
+            aria-label={isFavorite ? 'Remove from favorites' : 'Add to favorites'}
+          >
+            <Heart
+              className={`h-4 w-4 transition-colors ${
+                isFavorite
+                  ? 'fill-red-500 text-red-500'
+                  : 'text-muted-foreground hover:text-red-400'
+              }`}
+            />
+          </button>
+
           {/* Top row: category + match */}
           <div className="flex items-center justify-between gap-2">
             {cat && (
-              <Badge variant="secondary" className={`${cat.color} text-white text-[10px]`}>
+              <Badge variant="secondary" className={`${cat.color} text-white text-[10px] gap-1`}>
+                <span className="text-[11px]">{cat.emoji}</span>
                 {cat.name}
               </Badge>
             )}
@@ -213,6 +236,7 @@ export default function SchemeBrowser() {
   const profile = useAppStore((s) => s.profile);
   const searchQuery = useAppStore((s) => s.searchQuery);
   const activeCategory = useAppStore((s) => s.activeCategory);
+  const favoriteSchemeIds = useAppStore((s) => s.favoriteSchemeIds);
   const searchSchemes = useAppStore((s) => s.searchSchemes);
   const filterByCategory = useAppStore((s) => s.filterByCategory);
   const setSchemes = useAppStore((s) => s.setSchemes);
@@ -220,6 +244,7 @@ export default function SchemeBrowser() {
   const [sort, setSort] = useState<SortOption>(profile ? 'match' : 'name');
   const [localQuery, setLocalQuery] = useState(searchQuery);
   const [isLoading, setIsLoading] = useState(false);
+  const [showFavorites, setShowFavorites] = useState(false);
   const debounceTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   // Load schemes on mount if empty
@@ -246,9 +271,11 @@ export default function SchemeBrowser() {
     debounceTimer.current = setTimeout(() => searchSchemes(value), 300);
   };
 
-  // Sort filtered schemes
+  // Sort filtered schemes (and apply favorites filter)
   const sortedSchemes = useMemo(() => {
-    const list = [...filteredSchemes];
+    let list = showFavorites
+      ? filteredSchemes.filter((s) => favoriteSchemeIds.includes(s.id))
+      : [...filteredSchemes];
     switch (sort) {
       case 'match':
         list.sort((a, b) => (b.matchScore ?? 0) - (a.matchScore ?? 0));
@@ -269,7 +296,7 @@ export default function SchemeBrowser() {
         break;
     }
     return list;
-  }, [filteredSchemes, sort]);
+  }, [filteredSchemes, sort, showFavorites, favoriteSchemeIds]);
 
   // Category counts
   const categoryCounts = useMemo(() => {
@@ -323,14 +350,17 @@ export default function SchemeBrowser() {
       <ScrollArea className="w-full whitespace-nowrap">
         <div className="flex gap-2 pb-2">
           <Button
-            variant={activeCategory === null ? 'default' : 'outline'}
+            variant={activeCategory === null && !showFavorites ? 'default' : 'outline'}
             size="sm"
             className={
-              activeCategory === null
+              activeCategory === null && !showFavorites
                 ? 'bg-emerald-600 hover:bg-emerald-700 text-white min-h-9'
                 : 'min-h-9 dark:border-gray-700 dark:text-gray-300'
             }
-            onClick={() => filterByCategory(null)}
+            onClick={() => {
+              filterByCategory(null);
+              setShowFavorites(false);
+            }}
           >
             <SlidersHorizontal className="mr-1.5 h-3.5 w-3.5" />
             All
@@ -338,18 +368,41 @@ export default function SchemeBrowser() {
               {schemes.length}
             </Badge>
           </Button>
+          <Button
+            variant={showFavorites ? 'default' : 'outline'}
+            size="sm"
+            className={
+              showFavorites
+                ? 'bg-red-500 hover:bg-red-600 text-white min-h-9'
+                : 'min-h-9 dark:border-gray-700 dark:text-gray-300'
+            }
+            onClick={() => {
+              setShowFavorites(true);
+              filterByCategory(null);
+            }}
+          >
+            <Heart className={`mr-1.5 h-3.5 w-3.5 ${showFavorites ? 'fill-white' : ''}`} />
+            Favorites
+            <Badge variant="secondary" className="ml-1.5 text-[10px]">
+              {favoriteSchemeIds.length}
+            </Badge>
+          </Button>
           {CATEGORY_LIST.map((cat) => (
             <Button
               key={cat.id}
-              variant={activeCategory === cat.id ? 'default' : 'outline'}
+              variant={activeCategory === cat.id && !showFavorites ? 'default' : 'outline'}
               size="sm"
               className={
-                activeCategory === cat.id
+                activeCategory === cat.id && !showFavorites
                   ? 'bg-emerald-600 hover:bg-emerald-700 text-white min-h-9'
                   : 'min-h-9 dark:border-gray-700 dark:text-gray-300'
               }
-              onClick={() => filterByCategory(cat.id)}
+              onClick={() => {
+                filterByCategory(cat.id);
+                setShowFavorites(false);
+              }}
             >
+              <span className="mr-1">{cat.emoji}</span>
               {cat.name}
               <Badge variant="secondary" className="ml-1.5 text-[10px]">
                 {categoryCounts[cat.id] || 0}
@@ -363,7 +416,7 @@ export default function SchemeBrowser() {
       {/* ── Results count ──────────────────────────────────────── */}
       <p className="text-sm text-muted-foreground">
         Showing {sortedSchemes.length} scheme{sortedSchemes.length !== 1 ? 's' : ''}
-        {activeCategory ? ` in ${CATEGORY_MAP[activeCategory]?.name || activeCategory}` : ''}
+        {showFavorites ? ' in Favorites' : activeCategory ? ` in ${CATEGORY_MAP[activeCategory]?.name || activeCategory}` : ''}
         {searchQuery ? ` matching "${searchQuery}"` : ''}
       </p>
 
@@ -403,6 +456,7 @@ export default function SchemeBrowser() {
               setLocalQuery('');
               searchSchemes('');
               filterByCategory(null);
+              setShowFavorites(false);
             }}
           >
             Clear Filters

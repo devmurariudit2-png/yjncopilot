@@ -15,6 +15,7 @@ export const CATEGORY_LIST: CategoryInfo[] = [
     nameHindi: 'छात्रवृत्ति',
     icon: 'GraduationCap',
     color: 'bg-blue-500',
+    emoji: '🎓',
   },
   {
     id: 'housing',
@@ -22,6 +23,7 @@ export const CATEGORY_LIST: CategoryInfo[] = [
     nameHindi: 'आवास',
     icon: 'Home',
     color: 'bg-green-500',
+    emoji: '🏠',
   },
   {
     id: 'employment',
@@ -29,6 +31,7 @@ export const CATEGORY_LIST: CategoryInfo[] = [
     nameHindi: 'रोज़गार',
     icon: 'Briefcase',
     color: 'bg-orange-500',
+    emoji: '💼',
   },
   {
     id: 'business',
@@ -36,6 +39,7 @@ export const CATEGORY_LIST: CategoryInfo[] = [
     nameHindi: 'व्यापार',
     icon: 'Building2',
     color: 'bg-purple-500',
+    emoji: '🏢',
   },
   {
     id: 'agriculture',
@@ -43,6 +47,7 @@ export const CATEGORY_LIST: CategoryInfo[] = [
     nameHindi: 'कृषि',
     icon: 'Wheat',
     color: 'bg-amber-500',
+    emoji: '🌾',
   },
   {
     id: 'healthcare',
@@ -50,6 +55,7 @@ export const CATEGORY_LIST: CategoryInfo[] = [
     nameHindi: 'स्वास्थ्य',
     icon: 'Heart',
     color: 'bg-red-500',
+    emoji: '🏥',
   },
   {
     id: 'pension',
@@ -57,6 +63,7 @@ export const CATEGORY_LIST: CategoryInfo[] = [
     nameHindi: 'पेंशन',
     icon: 'Landmark',
     color: 'bg-teal-500',
+    emoji: '🏦',
   },
   {
     id: 'education',
@@ -64,6 +71,7 @@ export const CATEGORY_LIST: CategoryInfo[] = [
     nameHindi: 'शिक्षा',
     icon: 'BookOpen',
     color: 'bg-indigo-500',
+    emoji: '📚',
   },
   {
     id: 'financial_inclusion',
@@ -71,6 +79,7 @@ export const CATEGORY_LIST: CategoryInfo[] = [
     nameHindi: 'वित्तीय समावेशन',
     icon: 'Banknote',
     color: 'bg-emerald-500',
+    emoji: '💰',
   },
   {
     id: 'women_empowerment',
@@ -78,6 +87,7 @@ export const CATEGORY_LIST: CategoryInfo[] = [
     nameHindi: 'महिला सशक्तिकरण',
     icon: 'Sparkles',
     color: 'bg-pink-500',
+    emoji: '👩‍💼',
   },
 ];
 
