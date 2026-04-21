@@ -1,0 +1,151 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  name      String
+  phone     String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  profile     Profile?
+  applications Application[]
+  documents   Document[]
+  notifications Notification[]
+  aiInteractions AIInteraction[]
+}
+
+model Profile {
+  id             String   @id @default(cuid())
+  userId         String   @unique
+  age            Int
+  gender         String
+  state          String
+  district       String?
+  income         Int?
+  category       String   // General, OBC, SC, ST, EWS
+  educationLevel String?
+  occupation     String?
+  disability     Boolean  @default(false)
+  maritalStatus  String?
+  isStudent      Boolean  @default(false)
+  isFarmer       Boolean  @default(false)
+  isEntrepreneur Boolean  @default(false)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model Scheme {
+  id              String   @id @default(cuid())
+  name            String
+  nameHindi       String?
+  shortName       String?
+  ministry        String
+  category        String   // scholarship, housing, employment, business, agriculture, healthcare, pension, education
+  targetAudience  String
+  description     String
+  descriptionHindi String?
+  benefits        String
+  eligibilityAge  String?
+  eligibilityGender String?
+  eligibilityCategory String?
+  eligibilityIncome String?
+  eligibilityState String?
+  eligibilityEducation String?
+  eligibilityOther String?
+  documentsRequired String
+  applicationProcess String
+  applicationUrl  String?
+  deadline        DateTime?
+  isOngoing       Boolean  @default(false)
+  benefitAmount   String?
+  stateSpecific   Boolean  @default(false)
+  states          String?  // comma-separated state codes if stateSpecific
+  tags            String?
+  sourceUrl       String?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  applications Application[]
+}
+
+model Application {
+  id          String   @id @default(cuid())
+  userId      String
+  schemeId    String
+  status      String   @default("not_started") // not_started, in_progress, submitted, approved, rejected
+  progress    Int      @default(0) // 0-100
+  formData    String?  // JSON string of form data
+  notes       String?
+  submittedAt DateTime?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  scheme Scheme @relation(fields: [schemeId], references: [id], onDelete: Cascade)
+  tasks  Task[]
+}
+
+model Task {
+  id            String   @id @default(cuid())
+  applicationId String
+  title         String
+  description   String?
+  isCompleted   Boolean  @default(false)
+  order         Int      @default(0)
+  completedAt   DateTime?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  application Application @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+}
+
+model Document {
+  id        String   @id @default(cuid())
+  userId    String
+  name      String
+  type      String   // aadhaar, pan, marksheets, income_certificate, caste_certificate, etc.
+  fileUrl   String?
+  fileData  String?  // base64 for demo
+  extractedData String? // JSON of extracted info
+  mimeType  String?
+  size      Int?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model Notification {
+  id        String   @id @default(cuid())
+  userId    String
+  title     String
+  message   String
+  type      String   // deadline, status_update, reminder, info
+  isRead    Boolean  @default(false)
+  relatedId String?  // scheme or application id
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model AIInteraction {
+  id        String   @id @default(cuid())
+  userId    String
+  type      String   // chat, eligibility_check, form_assist, scheme_explanation
+  query     String
+  response  String
+  context   String?  // JSON with scheme ids, profile data etc.
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}

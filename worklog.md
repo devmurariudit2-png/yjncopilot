@@ -1,0 +1,387 @@
+# Yojana Copilot - Work Log
+
+---
+
+## Task 3: Create Zustand Store & TypeScript Type Definitions
+
+**Date:** 2026-03-04
+**Status:** ✅ Completed
+
+### Files Created
+
+1. **`/src/types/index.ts`** - Comprehensive TypeScript type definitions
+   - `AppView` - 10 navigation views (onboarding, dashboard, schemes, scheme-detail, applications, chat, documents, deadlines, profile, form-filling)
+   - `CategoryType` - 10 scheme categories (scholarship, housing, employment, business, agriculture, healthcare, pension, education, financial_inclusion, women_empowerment)
+   - `ApplicationStatus` - 5 statuses (not_started, in_progress, submitted, approved, rejected)
+   - `NotificationType` - 4 types (deadline, status_update, reminder, info)
+   - `UserProfile` - User profile with demographic fields matching Prisma schema
+   - `Scheme` - Full scheme definition with eligibility criteria fields matching Prisma schema
+   - `Application` - User application with scheme reference, status, and progress
+   - `Task` - Checklist items within an application
+   - `Document` - User uploaded documents with extracted data support
+   - `Notification` - User notifications with read state
+   - `ChatMessage` - AI chat history (user/assistant roles)
+   - `AIInteraction` - Tracked AI interaction types
+   - `CategoryInfo` - Category metadata for UI rendering (icon, color, Hindi name)
+   - `EligibilityCheck` - Eligibility result with reasons/warnings
+
+2. **`/src/store/app-store.ts`** - Zustand 5 store with full state & actions
+   - **State:** currentView, sidebarOpen, profile, isOnboarded, schemes, filteredSchemes, selectedScheme, applications, documents, notifications, chatMessages, isLoading, searchQuery, activeCategory
+   - **Actions:**
+     - Navigation: `setCurrentView`, `toggleSidebar`
+     - User: `setProfile`, `setOnboarded`
+     - Schemes: `setSchemes`, `selectScheme`
+     - Applications: `setApplications`, `addApplication`, `updateApplication`
+     - Documents: `setDocuments`, `addDocument`, `removeDocument`
+     - Notifications: `setNotifications`, `markNotificationRead`
+     - Chat: `addChatMessage`, `clearChat`
+     - UI: `setLoading`
+     - Search/Filter: `searchSchemes`, `filterByCategory`, `getEligibleSchemes`
+   - **Eligibility Engine:** `computeEligibility()` helper that scores schemes against user profile based on age, gender, category, income, state, and education criteria with weighted scoring (0-100)
+
+3. **`/src/lib/constants.ts`** - Application constants
+   - `CATEGORY_LIST` - 10 categories with lucide icon names, tailwind colors, and Hindi translations
+   - `CATEGORY_MAP` - Quick lookup by CategoryType key
+   - `INDIAN_STATES` - All 28 states + 8 UTs as const array
+   - `EDUCATION_LEVELS` - 11 education levels from No Formal Education to Doctorate
+   - `OCCUPATION_LIST` - 17 occupation types
+   - `CATEGORY_OPTIONS` - 5 social categories (General, OBC, SC, ST, EWS) with Hindi labels
+   - `GENDER_OPTIONS` - 3 gender options with Hindi labels
+   - `MARITAL_STATUS_OPTIONS` - 5 marital status options with Hindi labels
+   - `DOCUMENT_TYPES` - 19 document types with Hindi labels
+   - App metadata (APP_NAME, APP_DESCRIPTION in English and Hindi)
+
+### Type Safety Verification
+- Full project type check (`tsc --noEmit`) passes with no errors in our files
+- All types align with the Prisma schema fields
+- Zustand 5 syntax used (`create` from 'zustand')
+
+### Key Design Decisions
+- Used `Record<string, unknown>` instead of `Record<string, any>` for `formData` and `extractedData` for better type safety
+- Eligibility matching uses weighted scoring across 6 criteria (age 20pts, gender 15pts, category 15pts, income 20pts, state 15pts, education 15pts)
+- `filteredSchemes` is maintained separately from `schemes` to preserve the full list while showing filtered results
+- Schemes are sorted by match score when profile exists, alphabetically otherwise
+
+---
+
+## Task 13: Create API Routes
+
+**Date:** 2026-03-04
+**Status:** ✅ Completed
+
+### Files Created
+
+1. **`/src/data/schemes.ts`** - Mock scheme data for seeding
+   - 20 Indian government schemes with full details
+   - Covers all categories: housing, agriculture, healthcare, pension, education, business, employment, scholarship
+   - Includes Hindi names, eligibility criteria, documents required, application processes
+   - Exports `SchemeSeedData` interface and `schemesData` array
+
+2. **`/src/app/api/profile/route.ts`** - GET/POST user profile
+   - GET: Fetch profile by userId query param, includes user relation
+   - POST: Upsert profile (create or update), validates required fields (userId, age, gender, state, category), verifies user exists
+
+3. **`/src/app/api/schemes/route.ts`** - GET schemes with filtering & pagination
+   - GET: List schemes with optional `category`, `state`, `search` query params
+   - Pagination via `page` and `limit` params (default: page=1, limit=10)
+   - Search matches across name, nameHindi, shortName, description, ministry, tags, targetAudience
+   - State filter: shows nationwide schemes + schemes available in that state
+   - Returns pagination metadata (total, totalPages)
+
+4. **`/src/app/api/schemes/[id]/route.ts`** - GET single scheme
+   - GET: Fetch scheme by ID with related applications summary
+   - Returns 404 if not found
+
+5. **`/src/app/api/schemes/match/route.ts`** - POST scheme matching
+   - POST: Match schemes based on user profile fields (age, gender, category, income, state, education, occupation flags)
+   - Accepts either raw profile data in body or userId to fetch from DB
+   - Scoring algorithm with 7 weighted criteria:
+     - Age matching (20 pts): Parses age range strings (e.g., "18-70", "60+")
+     - Gender matching (15 pts): Exact or "Any" match
+     - Category matching (15 pts): Handles SC/ST/OBC/Any, comma/slash separated
+     - Income matching (15 pts): Parses income thresholds (₹X lakh, BPL)
+     - State matching (15 pts): Checks stateSpecific + states field
+     - Education matching (10 pts): Exact or partial match
+     - Occupation flags (10 pts): isFarmer→agriculture, isStudent→scholarship/education, isEntrepreneur→business, disability→disability schemes
+   - Returns scored/ranked results with per-field match details
+   - Only returns schemes with ≥30% match score
+
+6. **`/src/app/api/applications/route.ts`** - GET/POST applications
+   - GET: List applications for userId with scheme and task relations
+   - POST: Create new application, validates userId/schemeId, checks for duplicates (409), includes scheme in response
+
+7. **`/src/app/api/applications/[id]/route.ts`** - GET/PATCH/DELETE application
+   - GET: Full application detail with scheme, tasks, and user info
+   - PATCH: Update status (with validation), progress (0-100), formData, notes; auto-sets submittedAt
+   - DELETE: Remove application with existence check
+
+8. **`/src/app/api/documents/route.ts`** - GET/POST documents
+   - GET: List documents for userId, omits fileData from list for performance (returns hasFile boolean)
+   - POST: Upload document, stores base64 in fileData field, supports extractedData as JSON
+
+9. **`/src/app/api/notifications/route.ts`** - GET/PATCH notifications
+   - GET: List notifications for userId with unreadCount
+   - PATCH: Mark single notification as read (by notificationId) or mark all as read (userId + markAll: true)
+
+10. **`/src/app/api/seed/route.ts`** - POST seed database
+    - POST: Idempotent seed - checks existing count before seeding
+    - Creates demo user (demo@yojana.gov.in) with sample profile
+    - Seeds all 20 schemes from `/src/data/schemes.ts`
+    - Returns counts of created records
+
+### Design Decisions
+- All routes use consistent JSON response format: `{ success: boolean, data?: any, error?: string }`
+- Route params use `Promise<{ id: string }>` typing per Next.js 16 async params
+- All routes import `db` from `@/lib/db` (singleton Prisma client)
+- Comprehensive error handling with try/catch and proper HTTP status codes
+- Documents API omits base64 fileData from list responses for performance
+- Scheme matching algorithm is deterministic and field-weighted (no AI/LLM usage)
+- Seed route is idempotent - safe to call multiple times
+- TypeScript compilation passes with zero errors in all API route files
+
+---
+
+## Task 9-10: AI Copilot Chat, Applications View & Form Filling Copilot
+
+**Date:** 2026-03-04
+**Status:** ✅ Completed
+
+### Files Created
+
+1. **`/src/app/api/chat/route.ts`** - AI Chat API route
+   - Accepts POST with `{ message, userId, schemeId? }`
+   - Uses `z-ai-web-dev-sdk` via `ZAI.create()` for LLM chat completions
+   - Context-aware system prompt: Yojana Copilot expert on Indian government schemes
+   - Dynamically injects user profile context (age, gender, category, income, state, education, occupation, flags)
+   - Dynamically injects scheme context when `schemeId` is provided (all scheme details)
+   - Stores every interaction in `AIInteraction` table via Prisma
+   - Graceful fallback when `ZAI_API_KEY` is not configured: generates contextual responses based on message keywords (eligibility, PM Awas, PM Kisan, documents, apply process)
+   - Returns `{ success: true, data: { response, interactionId } }`
+
+2. **`/src/components/chat/ai-chat.tsx`** - AI Copilot Chat Interface
+   - **Chat Header**: "AI Copilot" title with Sparkles icon, AI badge, clear chat button
+   - **Suggested Quick Questions**: 4 clickable chips shown when chat is empty ("Which schemes am I eligible for?", "How to apply for PM Awas Yojana?", etc.)
+   - **Chat Messages Area**: Scrollable message list with user messages (right-aligned, emerald bg) and AI messages (left-aligned, muted bg with bot avatar)
+   - **Markdown rendering**: AI messages rendered with `react-markdown` for rich formatting
+   - **Loading animation**: Three animated dots while AI is processing
+   - **Input Area**: Auto-grow textarea with send button, Enter to send (Shift+Enter for new line), character count (2000 max), disabled while loading
+   - **Functionality**: Sends user message to `/api/chat`, adds responses to Zustand store, includes scheme context from `selectedScheme`, auto-scrolls to bottom on new messages
+   - **Error handling**: Shows error banner if API fails, adds fallback AI message
+   - **Framer Motion animations**: Messages animate in/out, loading dots pulse
+
+3. **`/src/components/applications/applications-view.tsx`** - Application Tracking View
+   - **Header**: "My Applications" title with count, search input, "New Application" button
+   - **Filter Tabs**: All | In Progress | Submitted | Approved | Rejected with counts
+   - **Application Cards**: Each card shows scheme name, status badge (color-coded: orange=progress, blue=submitted, emerald=approved, red=rejected, gray=not_started), animated progress bar, last updated date, Continue and View Scheme buttons
+   - **Empty State**: "No applications yet" with CTA to browse schemes
+   - **Search**: Filter applications by scheme name or short name
+   - **Fetches applications** from `/api/applications?userId=demo-user-001` on mount
+   - **Navigation**: "Continue" → form-filling view, "View Scheme" → scheme-detail view, "New Application" → schemes view
+
+4. **`/src/components/form-filling/form-copilot.tsx`** - Step-by-Step Form Filling Assistant
+   - **Header**: "Form Assistant" with back button, scheme name, step indicator with icons
+   - **Step 1 - Personal Information**: Name, Age, Gender, Category, State, District, Address, Phone, Email, plus checkboxes (Disability, Student, Farmer, Entrepreneur). Pre-filled from user profile.
+   - **Step 2 - Income & Employment**: Annual income, Occupation, Education level, Marital status, Employer details, additional category checkboxes
+   - **Step 3 - Document Upload**: Lists scheme-specific required docs + common docs (from DOCUMENT_TYPES). Click-to-upload toggle (demo mode). Shows uploaded/pending status with icons.
+   - **Step 4 - Review & Submit**: Summary cards for each section with Edit buttons, additional notes textarea, Submit Application button
+   - **AI Assistance Panel**: Always visible sidebar on desktop (w-80), expandable on mobile via "AI Help" button. Shows step-specific tips, "Ask AI" textarea with markdown response rendering
+   - **Navigation**: Previous/Next buttons, Save Draft (saves to API), Submit (PATCHes status to 'submitted')
+   - **Validation**: Required field validation on each step (Step 1: name, age, gender, category, state; Step 2: annual income)
+   - **Progress saving**: Auto-saves on step change, creates application on first save, updates on subsequent saves
+   - **Resume support**: Loads existing in-progress application data including formData and progress step
+
+### Design Decisions
+- Used `ZAI.create()` async factory method (not constructor) per SDK type definitions (constructor is private)
+- Fallback responses use keyword matching for common topics when ZAI_API_KEY is not set
+- Chat messages stored in Zustand for instant UI updates, persisted to DB via AIInteraction table
+- Application cards use custom animated progress bars instead of shadcn Progress for color control
+- Form copilot pre-fills from profile and loads existing application data for resume
+- AI panel is a sidebar on desktop and expandable overlay on mobile for responsive UX
+- All components use emerald/teal accent colors consistently
+- Zero TypeScript errors in all new files; zero lint errors in all new files
+
+---
+
+## Task 11-12: Create Documents Manager, Deadline Tracker, and Profile View Components
+
+**Date:** 2026-03-04
+**Status:** ✅ Completed
+
+### Files Created
+
+1. **`/src/components/common/empty-state.tsx`** - Reusable empty state component
+   - Props: `icon` (LucideIcon), `title`, `description`, `actionLabel`, `onAction`
+   - Centered layout with large icon in emerald-tinted circle, title text, and optional CTA button
+   - Framer Motion fade-in animation (`opacity: 0, y: 20` → `opacity: 1, y: 0`)
+   - Used across Documents, Deadlines, and other views
+
+2. **`/src/components/documents/documents-view.tsx`** - Document management interface
+   - **Header:** "My Documents / मेरे दस्तावेज़" with document count and prominent "Upload Document" button (emerald CTA)
+   - **Upload Dialog:** 
+     - Document type selector populated from `DOCUMENT_TYPES` constant (19 types with Hindi labels)
+     - Document name input field
+     - Drag-and-drop styled file upload area (click to select; supports images, PDF, docs)
+     - Converts selected file to base64 via `FileReader.readAsDataURL()` for demo storage
+     - Upload button with loading spinner state
+     - POST to `/api/documents` with userId, name, type, fileData, mimeType, size
+   - **Document Grid:**
+     - Responsive 2-column grid with Framer Motion staggered entry animation
+     - Each card shows: type icon (mapped per document type), document name, type badge, upload date, file size
+     - Type icons: Aadhaar→Shield, PAN→CreditCard, Marksheet→GraduationCap, Voter→Vote, Passport→Plane, etc.
+     - Actions: View, Download, Delete (with confirmation AlertDialog)
+     - Expandable "Extracted Data" section showing key-value pairs from `extractedData` field
+   - **Document Checklist:**
+     - 6 categories: Identity, Income, Education, Caste, Property, Other
+     - Each category shows progress bar (emerald) with count
+     - Green checkmark for uploaded types, red X for missing
+     - "Upload" button on missing documents pre-fills the upload dialog
+   - **Empty State:** Uses `EmptyState` component with "No documents uploaded yet" message
+   - Loads documents from `/api/documents?userId=demo-user-001` on mount
+   - Delete via `/api/documents/[id]` DELETE endpoint
+
+3. **`/src/app/api/documents/[id]/route.ts`** - Document individual API route
+   - GET: Fetch single document by ID (includes fileData for view/download)
+   - DELETE: Remove document with existence check (404 if not found)
+   - Follows existing API pattern with `Promise<{ id: string }>` params per Next.js 16
+
+4. **`/src/components/deadlines/deadlines-view.tsx`** - Deadline tracking view
+   - **Header:** "Deadline Tracker / समय सीमा ट्रैकर" with scheme count and list/calendar toggle
+   - **Filters:** All | This Week | This Month | Overdue (button group with emerald/red active states)
+   - **Deadline Cards:**
+     - Each card shows: scheme name/shortName, Hindi name, category badge, due date
+     - Color coding: Red (< 7 days or overdue), Amber (7-30 days), Green (> 30 days)
+     - Colored dot icon, badge with countdown text (e.g., "5 days remaining", "2 days overdue", "Due today")
+     - Application status indicator if already applied (✓ Applied, ⏳ In Progress, 🎉 Approved)
+     - "Apply Now" or "Continue" button that navigates to scheme-detail or form-filling
+     - Sorted by deadline (soonest first)
+     - Framer Motion staggered slide-in animation
+   - **Calendar View (toggle):**
+     - Monthly calendar grid with day-of-week headers
+     - Colored dots on days with deadlines (red/amber/green based on urgency)
+     - Navigation with prev/next month buttons
+     - Today's date highlighted in emerald
+     - Click on a date to see scheme deadlines in a side panel
+   - **Notification Toggle:**
+     - "Enable deadline reminders" switch with Bell/BellOff icons
+     - Note that "Notifications are simulated in this demo"
+   - **Empty State:** "No upcoming deadlines" with "Browse Schemes" CTA
+   - Generates demo deadlines from schemes data (since seed schemes are all `isOngoing: true` with no specific deadlines)
+   - Falls back to actual `deadline` field from DB if present
+
+5. **`/src/components/profile/profile-view.tsx`** - Profile view/edit component
+   - **Profile Card:**
+     - Large avatar with initials (emerald background)
+     - Name, email (with Mail icon), phone (with Shield icon)
+     - "Edit Profile" button (emerald-themed outline)
+     - Quick tags: Student (blue), Farmer (amber), Entrepreneur (purple), PwD (teal)
+   - **Profile Details (display mode):**
+     - Personal: Age, Gender, Marital Status
+     - Location: State, District
+     - Social: Category
+     - Financial: Annual Income (formatted with ₹ and Indian locale)
+     - Education: Education Level, Occupation
+     - Flags: Student, Farmer, Entrepreneur, Disability (checkmark or dash)
+     - Each section in a Card with icon header
+   - **Edit Mode:**
+     - Scrollable form (`max-h-[60vh] overflow-y-auto`)
+     - Age (number input), Gender (select), Marital Status (select)
+     - State (select from INDIAN_STATES), District (text input)
+     - Category (select from CATEGORY_OPTIONS), Annual Income (number input)
+     - Education Level (select from EDUCATION_LEVELS), Occupation (select from OCCUPATION_LIST)
+     - Special Categories: Student, Farmer, Entrepreneur, PwD (Switch toggles)
+     - Separators between sections
+     - "Save Changes" (emerald) and "Cancel" buttons
+     - POST to `/api/profile` on save with all profile fields
+     - Pre-fills form from current profile on open
+   - **Account Actions:**
+     - "Export My Data" button: generates JSON file download with profile data
+     - "Reset All Data" button with AlertDialog confirmation (red themed)
+   - Loads profile from `/api/profile?userId=demo-user-001` on mount
+
+### Design Decisions
+- All components are `'use client'` as required for interactivity
+- Emerald/teal primary color scheme throughout (NO blue/indigo)
+- Mobile-first responsive design with `grid-cols-1 sm:grid-cols-2` patterns
+- Framer Motion animations: fade-in, slide-in, stagger effects, expandable sections
+- shadcn/ui components used extensively: Card, Badge, Button, Dialog, Select, Switch, Input, Label, AlertDialog, Avatar, Separator
+- Demo userId "demo-user-001" hardcoded consistently
+- Files converted to base64 for demo storage (no file system or cloud storage needed)
+- Document delete API created to support the delete functionality
+- Deadline view generates demo deadlines dynamically since seed data lacks specific dates
+- Profile export creates a downloadable JSON file using Blob/URL.createObjectURL
+- All form selects use the existing constants (INDIAN_STATES, EDUCATION_LEVELS, etc.)
+- Hindi translations shown alongside English labels throughout all components
+
+---
+
+## Task 6-7: Dashboard View, Scheme Browser & Scheme Detail
+
+**Date:** 2026-03-04
+**Status:** ✅ Completed
+
+### Files Created
+
+1. **`/src/components/dashboard/dashboard-view.tsx`** - Main dashboard view
+   - **Welcome Section**: "Namaste, {name}! 🙏" with personalized greeting
+   - **Stats Row**: 4-card responsive grid (2-col mobile, 4-col desktop)
+     - Eligible Schemes (GraduationCap, emerald), Applications In Progress (FileText, orange), Upcoming Deadlines (Clock, red), Documents Uploaded (FolderOpen, blue)
+     - Each card with subtle icon background, prominent number, label
+   - **Top Eligible Schemes**: Shows top 5 eligible schemes computed via inline `computeEligibleSchemes()` helper
+     - Each scheme as clickable row with name, ministry, category badge, match score badge
+     - Empty state with CTA to complete profile
+   - **Active Applications**: Lists applications with `in_progress` status
+     - Each with scheme name, progress bar, status badge, "Continue" button
+     - Empty state with CTA to find schemes
+   - **Upcoming Deadlines**: Schemes with deadlines in next 30 days
+     - Color-coded urgency (red ≤3 days, amber ≤7 days, emerald >7 days)
+     - Countdown display with AlertTriangle icon
+   - **Quick Actions**: 4-button grid (Find Schemes, Ask AI Copilot, Upload Documents, Check Eligibility)
+   - **Data Loading**: Fetches schemes, applications, documents from API on mount if store is empty
+   - **Framer Motion**: Staggered entrance animations on all sections
+   - **Eligibility Engine**: Inline `computeEligibleSchemes()` function (avoids React Compiler memoization issues with store methods) with weighted scoring matching the store's `computeEligibility()`
+
+2. **`/src/components/schemes/scheme-browser.tsx`** - Scheme browsing/search interface
+   - **Search Bar**: Large input with Search icon, debounced search (300ms via useRef timer)
+   - **Sort Options**: Dropdown Select with Match Score (default if profile), Name, Deadline, Category
+   - **Category Filter**: Horizontal scrollable pills via ScrollArea
+     - "All" button + 10 category buttons from CATEGORY_LIST
+     - Active category highlighted with emerald color
+     - Scheme count badge per category
+   - **Scheme Grid**: Responsive 1/2/3 column layout
+     - Each card: category badge (colored), name (English + Hindi), ministry, match score circle (SVG ring), benefit amount, deadline countdown, "View Details" button
+     - `AnimatePresence` with `popLayout` for smooth card transitions
+   - **Match Score Circle**: SVG circular progress indicator (20px radius)
+     - Color-coded: emerald ≥80%, amber ≥60%, red <60%
+   - **Empty State**: "No schemes found" with Clear Filters button
+   - **Loading State**: 6 skeleton pulse cards
+   - Clicking "View Details" calls `selectScheme(scheme)` and `setCurrentView('scheme-detail')`
+
+3. **`/src/components/schemes/scheme-detail.tsx`** - Detailed single scheme view
+   - **Header Section**: Back button, category badge, ongoing badge, scheme name, Hindi name, short name, ministry, "Apply Now" + "Ask AI About This" buttons
+   - **Sidebar Panel** (desktop right column, mobile stacked):
+     - Match Ring: Large SVG circular score (54px radius) with percentage
+     - Key Benefits card: benefit amount, deadline countdown, required documents list, "Start Application" button
+   - **Tab Layout** with 4 tabs:
+     - **Overview**: Description (English + Hindi), Benefits, Target Audience, Official Website link
+     - **Eligibility**: 
+       - With profile: Each criterion as row with ✓/✗/⚠ icons and user-vs-requirement comparison
+       - Without profile: Plain text criteria with "Complete Profile" CTA
+       - Eligibility Summary card with match ring and criteria count
+     - **How to Apply**: Numbered steps, apply online link, required documents checklist
+     - **AI Explanation**: 
+       - "Explain in Simple Language" / "सरल भाषा में समझाएं" button
+       - Hindi mode toggle switch
+       - Calls `/api/chat` with scheme context
+       - Loading spinner, error state with retry, formatted response card
+       - Empty state with Sparkles icon
+   - **Apply Now**: Creates application via `/api/applications` POST, navigates to form-filling
+   - **Ask AI About This**: Adds chat message to store, navigates to chat view
+
+### Key Design Decisions
+- Inlined `computeEligibleSchemes()` in dashboard instead of using store's `getEligibleSchemes()` to avoid React Compiler memoization conflict (inferred dependency `getEligibleSchemes` didn't match manual deps `[schemes, profile]`)
+- Used `useRef` for debounce timer instead of `useCallback` with IIFE to satisfy React Compiler's "inline function expression" requirement
+- Moved all hooks (`useMemo`, `useState`) before conditional return in scheme-detail to satisfy Rules of Hooks
+- All components use individual `useAppStore((s) => s.xxx)` selectors for better re-render performance
+- Chat API route already existed from Task 9-10 - scheme-detail leverages it with `schemeId` parameter for context-aware AI responses
+- Emerald/teal color scheme throughout (NO blue/indigo as primary)
+- ESLint passes with zero errors in all three new files
