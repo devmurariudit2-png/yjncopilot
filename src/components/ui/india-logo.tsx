@@ -7,6 +7,10 @@ import { motion } from 'framer-motion';
 // Features: Stylized India map silhouette with Ashoka Chakra wheel motif
 // =============================================================================
 
+// Round to 4 decimal places to prevent hydration mismatch
+// (server and client can produce different floating-point precision)
+const r = (n: number) => Math.round(n * 10000) / 10000;
+
 interface IndiaLogoProps {
   size?: number;
   className?: string;
@@ -101,10 +105,10 @@ export function IndiaLogo({ size = 40, className = '', animated = false }: India
         {/* 24 spokes of the Ashoka Chakra - thicker for small-size visibility */}
         {Array.from({ length: 24 }).map((_, i) => {
           const angle = (i * 15 * Math.PI) / 180;
-          const x1 = Math.cos(angle) * 3;
-          const y1 = Math.sin(angle) * 3;
-          const x2 = Math.cos(angle) * 9.5;
-          const y2 = Math.sin(angle) * 9.5;
+          const x1 = r(Math.cos(angle) * 3);
+          const y1 = r(Math.sin(angle) * 3);
+          const x2 = r(Math.cos(angle) * 9.5);
+          const y2 = r(Math.sin(angle) * 9.5);
           return (
             <line
               key={i}
@@ -125,8 +129,8 @@ export function IndiaLogo({ size = 40, className = '', animated = false }: India
         {/* Decorative dots between spokes on rim */}
         {Array.from({ length: 24 }).map((_, i) => {
           const angle = ((i * 15 + 7.5) * Math.PI) / 180;
-          const x = Math.cos(angle) * 10;
-          const y = Math.sin(angle) * 10;
+          const x = r(Math.cos(angle) * 10);
+          const y = r(Math.sin(angle) * 10);
           return <circle key={`dot-${i}`} cx={x} cy={y} r="0.7" fill="#000080" opacity="0.45" />;
         })}
       </g>
@@ -245,10 +249,10 @@ export function IndiaLogoCompact({ size = 40, className = '' }: { size?: number;
         {/* 24 spokes - thicker for small size visibility */}
         {Array.from({ length: 24 }).map((_, i) => {
           const angle = (i * 15 * Math.PI) / 180;
-          const x1 = Math.cos(angle) * 3;
-          const y1 = Math.sin(angle) * 3;
-          const x2 = Math.cos(angle) * 11;
-          const y2 = Math.sin(angle) * 11;
+          const x1 = r(Math.cos(angle) * 3);
+          const y1 = r(Math.sin(angle) * 3);
+          const x2 = r(Math.cos(angle) * 11);
+          const y2 = r(Math.sin(angle) * 11);
           return (
             <line
               key={i}
@@ -269,8 +273,8 @@ export function IndiaLogoCompact({ size = 40, className = '' }: { size?: number;
         {/* Rim dots between spokes */}
         {Array.from({ length: 24 }).map((_, i) => {
           const angle = ((i * 15 + 7.5) * Math.PI) / 180;
-          const x = Math.cos(angle) * 11.5;
-          const y = Math.sin(angle) * 11.5;
+          const x = r(Math.cos(angle) * 11.5);
+          const y = r(Math.sin(angle) * 11.5);
           return <circle key={`cdot-${i}`} cx={x} cy={y} r="0.6" fill="#000080" opacity="0.4" />;
         })}
       </g>
@@ -348,10 +352,10 @@ export function AshokaChakraSpinner({ size = 24, className = '' }: { size?: numb
       <circle cx="20" cy="20" r="16" fill="none" stroke="currentColor" strokeWidth="2" opacity="0.3" />
       {Array.from({ length: 12 }).map((_, i) => {
         const angle = (i * 30 * Math.PI) / 180;
-        const x1 = 20 + Math.cos(angle) * 5;
-        const y1 = 20 + Math.sin(angle) * 5;
-        const x2 = 20 + Math.cos(angle) * 14;
-        const y2 = 20 + Math.sin(angle) * 14;
+        const x1 = r(20 + Math.cos(angle) * 5);
+        const y1 = r(20 + Math.sin(angle) * 5);
+        const x2 = r(20 + Math.cos(angle) * 14);
+        const y2 = r(20 + Math.sin(angle) * 14);
         return (
           <line
             key={i}
