@@ -13,6 +13,7 @@ import {
   FileEdit,
   Sparkles,
   Loader2,
+  GitCompare,
 } from 'lucide-react';
 
 import { useAppStore } from '@/store/app-store';
@@ -21,6 +22,7 @@ import type { AppView } from '@/types';
 import { OnboardingFlow } from '@/components/onboarding/onboarding-flow';
 import { AppSidebar } from '@/components/layout/app-sidebar';
 import { AppHeader } from '@/components/layout/app-header';
+import { AppFooter } from '@/components/layout/app-footer';
 import { SidebarProvider, SidebarInset } from '@/components/ui/sidebar';
 import { Card, CardContent } from '@/components/ui/card';
 
@@ -32,6 +34,7 @@ import { Card, CardContent } from '@/components/ui/card';
 const DashboardView = lazy(() => import('@/components/dashboard/dashboard-view'));
 const SchemeBrowser = lazy(() => import('@/components/schemes/scheme-browser'));
 const SchemeDetail = lazy(() => import('@/components/schemes/scheme-detail'));
+const SchemeCompare = lazy(() => import('@/components/schemes/scheme-compare'));
 
 // Named exports - extract from module
 const ApplicationsView = lazy(() =>
@@ -123,6 +126,7 @@ function ViewRenderer({ view }: { view: AppView }) {
     dashboard: { component: DashboardView, title: 'Dashboard', icon: LayoutDashboard },
     schemes: { component: SchemeBrowser, title: 'Schemes', icon: Search },
     'scheme-detail': { component: SchemeDetail, title: 'Scheme Details', icon: Search },
+    'scheme-compare': { component: SchemeCompare, title: 'Compare Schemes', icon: GitCompare },
     applications: { component: ApplicationsView, title: 'Applications', icon: FileText },
     chat: { component: AIChat, title: 'AI Copilot', icon: MessageSquare },
     documents: { component: DocumentsView, title: 'Documents', icon: FolderOpen },
@@ -268,7 +272,7 @@ export default function Home() {
       style={{ '--sidebar-width': '280px' } as React.CSSProperties}
     >
       <AppSidebar />
-      <SidebarInset>
+      <SidebarInset className="min-h-screen flex flex-col">
         <AppHeader />
         <main className="flex-1 overflow-auto">
           <AnimatePresence mode="wait">
@@ -284,6 +288,7 @@ export default function Home() {
             </motion.div>
           </AnimatePresence>
         </main>
+        <AppFooter />
       </SidebarInset>
     </SidebarProvider>
   );

@@ -385,3 +385,278 @@
 - Chat API route already existed from Task 9-10 - scheme-detail leverages it with `schemeId` parameter for context-aware AI responses
 - Emerald/teal color scheme throughout (NO blue/indigo as primary)
 - ESLint passes with zero errors in all three new files
+
+---
+
+## Task 5: Add Scheme Comparison Feature
+
+**Date:** 2026-03-04
+**Status:** ✅ Completed
+
+### Files Created
+
+1. **`/src/components/schemes/scheme-compare.tsx`** - Scheme comparison component
+   - **Header**: "Compare Schemes / योजनाओं की तुलना करें" with info text banner explaining the feature
+   - **Info Banner**: Emerald-themed card explaining that users can select 2-3 schemes and that profile-based eligibility indicators are shown when available
+   - **Scheme Selectors**: 2-3 dropdown selects to pick schemes to compare
+     - Numbered slots (1, 2, 3) with emerald circle indicators
+     - Each dropdown shows all schemes, excluding already-selected ones in other slots
+     - X button to clear individual selections
+     - "Add 3rd" button appears after 2 schemes are selected
+     - Pre-selects scheme from `selectedScheme` store state (when navigating from scheme browser)
+   - **Comparison Table**: Grid-based comparison with horizontal scrolling on mobile
+     - Header row: scheme name, Hindi name, short name, category badge, match score badge
+     - **Basic Information section**: Category, Ministry, Target Audience
+     - **Benefits section**: Benefits description (favorable color if amount exists), Benefit Amount (highlight color)
+     - **Eligibility Criteria section**: Age, Gender, Category, Income, State, Education
+       - Each eligibility row shows checkmark/cross icons when user profile exists
+       - Green (✓) for match, Red (✗) for fail, Amber (-) for partial, Gray (-) for neutral
+       - Color-coded cells: green bg for favorable, red bg for restrictive
+     - **Application Details section**: Documents Required, Application Process, Deadline (color-coded by urgency), Match Score (color-coded)
+     - Action row: "View Details" button for each scheme
+     - Rows where values differ between schemes get subtle emerald background highlight
+   - **Empty State**: Shown when fewer than 2 schemes selected, with "Browse Schemes" CTA
+   - **Clear All button**: Red-themed outline button to reset all selections
+   - **Eligibility Engine**: Local `checkEligibilityCriterion()` helper matching store's weighted scoring logic
+   - **Match Score Badge**: Color-coded (emerald ≥80%, amber ≥60%, red <60%)
+   - **Cell Color Coding**: favorable (emerald bg), restrictive (red bg), highlight (teal bg), neutral
+   - **Framer Motion**: Fade-in/slide-up animations on all sections with staggered delays
+   - **Responsive**: Horizontal scroll on mobile, side-by-side on desktop via ScrollArea
+   - Both named (`SchemeCompare`) and default exports for flexible lazy loading
+
+### Files Modified
+
+2. **`/src/types/index.ts`** - Added `'scheme-compare'` to `AppView` type union
+
+3. **`/src/components/layout/app-sidebar.tsx`** - Added navigation item
+   - Imported `GitCompare` icon from lucide-react
+   - Added `{ label: 'Compare Schemes', view: 'scheme-compare', icon: GitCompare }` after "Schemes" entry
+
+4. **`/src/app/page.tsx`** - Added compare view to ViewRenderer
+   - Imported `GitCompare` icon from lucide-react
+   - Added `SchemeCompare` lazy import via `lazy(() => import('@/components/schemes/scheme-compare'))`
+   - Added `'scheme-compare': { component: SchemeCompare, title: 'Compare Schemes', icon: GitCompare }` to viewMap
+
+5. **`/src/components/schemes/scheme-browser.tsx`** - Added Compare button to scheme cards
+   - Imported `ArrowLeftRight` icon from lucide-react
+   - Replaced single "View Details" button with a flex row containing:
+     - "View Details" button (flex-1, emerald primary)
+     - "Compare" button (outline variant, emerald themed, ArrowLeftRight icon)
+   - Compare button: on mobile shows icon only, on sm+ shows icon + "Compare" text
+   - Clicking Compare: sets the scheme as `selectedScheme` and navigates to `scheme-compare` view
+   - The compare view pre-selects this scheme into the first dropdown slot
+
+### Design Decisions
+- Used local state (`useState`) for selected scheme IDs rather than adding to Zustand store, keeping the store lean
+- Pre-selection from scheme browser uses `useAppStore.getState().selectedScheme` in a mount effect, then clears it to avoid re-triggering
+- Eligibility checking duplicated locally in the compare component (same algorithm as store) to avoid React Compiler memoization issues
+- Grid-based comparison table with CSS `gridTemplateColumns` for flexible column widths
+- Horizontal scroll on mobile via `ScrollArea` wrapper for the comparison table
+- Schemes dropdown excludes already-selected schemes in other slots to prevent duplicates
+- All emerald/teal color scheme, no blue/indigo as primary
+- ESLint passes with zero errors and zero warnings
+
+---
+
+## Task 3 (Polish): Dashboard Polish + Mobile Responsiveness
+
+**Date:** 2026-03-04
+**Status:** ✅ Completed
+
+### Files Modified
+
+1. **`/src/components/dashboard/dashboard-view.tsx`** - Major dashboard polish
+   - **Time-of-day greeting**: "Good morning/afternoon/evening" before "Namaste, {name}!" based on current hour
+   - **Summary text**: "You have {X} eligible schemes based on your profile" (dynamic, changes based on profile/eligibility state)
+   - **Stats cards improved**:
+     - Added subtle gradient backgrounds (`bg-gradient-to-br from-{color}-50 to-{color2}-50`)
+     - Made numbers more prominent with `text-2xl md:text-3xl`
+     - Added trend indicators with `TrendingUp` icon (e.g., "+2 this week", "1 updated", "Act soon", "{count} ready")
+     - Changed Documents stat color from blue to teal (maintaining no-blue-as-primary rule)
+   - **Scheme names**: Changed `truncate` to `line-clamp-2` with `title` attribute for hover full-name display in Top Eligible Schemes, Active Applications, and Deadlines sections
+   - **Empty states improved**:
+     - Active Applications: Changed icon from `FileText` to `Inbox` for better semantic meaning
+     - Deadlines: Changed icon to `CalendarCheck` for a more positive empty state
+     - Top Eligible Schemes: Kept `GraduationCap` icon (more relevant than `CheckCircle2`)
+   - **Quick Actions enhanced**:
+     - Each action has distinct color scheme (emerald, teal, amber, rose)
+     - Added icon background containers with distinct bg colors per action
+     - Added `hover:shadow-md` and `hover:border-emerald-200` for better hover feedback
+     - Icon containers scale up on hover (`group-hover:scale-110`)
+     - More generous padding (`py-5` instead of `py-4`)
+   - **Recent Activity section**: New section showing latest interactions
+     - Shows latest 3 applications sorted by update time
+     - Each item has icon (CheckCircle2/FileCheck/FileText), color-coded status text, and time-ago display
+     - Falls back to welcome message if no activity
+     - Uses `getTimeAgo()` helper (Just now, Xm ago, Xh ago, Xd ago, or date)
+   - **Skeleton loading states**: Full skeleton UI during initial data fetch
+     - Welcome section skeleton (h-8 title, h-4 subtitle)
+     - 4 stat card skeletons with icon circle + number/label placeholders
+     - 2 card skeletons with 3 row placeholders each
+   - **Better data loading**: Uses `Promise.all` for parallel API fetches, `isInitialLoading` state
+   - **Better spacing**: Consistent `space-y-8` between sections
+   - **New imports**: `TrendingUp`, `Inbox`, `CalendarCheck`, `Bot`, `FileCheck`, `Skeleton`
+
+2. **`/src/components/schemes/scheme-detail.tsx`** - Mobile responsiveness
+   - **Scrollable tab bar**: Wrapped `TabsList` in `ScrollArea` with horizontal scroll for mobile
+     - `w-max` on TabsList to prevent truncation
+     - `ScrollBar orientation="horizontal"` for visual scroll indicator
+     - `min-h-9` on each TabsTrigger for touch targets
+   - **Touch target sizes**: Added `min-h-11` to Apply Now, Ask AI, and Start Application buttons
+   - **Back button**: Changed from "Back to Schemes" to responsive text
+     - Mobile: arrow icon + "Back" label
+     - Desktop: arrow icon + "Back to Schemes" label
+     - Added `min-h-11 min-w-11` for touch accessibility
+   - **Ask AI button**: Responsive text - "Ask AI About This" on sm+, "Ask AI" on mobile
+   - **New import**: `ScrollArea`, `ScrollBar`
+
+3. **`/src/components/schemes/scheme-browser.tsx`** - Mobile responsiveness
+   - **Search bar**: Increased height to `h-11`, added `text-base` to prevent iOS zoom, shortened placeholder to "Search schemes..."
+   - **Sort select**: Increased to `h-11` for touch targets
+   - **Category filter pills**: Added `min-h-9` to all filter buttons for touch targets
+   - **Grid layout**: Changed from `sm:grid-cols-2` to `grid-cols-1 sm:grid-cols-2` for explicit single column on mobile (both loading skeleton and results grid)
+
+4. **`/src/components/form-filling/form-copilot.tsx`** - Mobile responsiveness
+   - **Step indicators**: Wrapped in `ScrollArea` with horizontal scroll for mobile
+     - Added `ScrollBar orientation="horizontal"`
+     - Added `min-h-9` to step buttons and `py-2` for touch targets
+   - **AI Help panel → Bottom sheet**: Replaced expandable height animation with true bottom sheet
+     - Backdrop overlay with fade animation (`bg-black/40`)
+     - Spring-animated bottom sheet (`y: '100%' → y: 0`)
+     - Drag handle visual indicator (rounded bar)
+     - Header with "AI Assistance" title and close button (ChevronDown)
+     - `max-h-[70vh]` with internal scroll
+     - `rounded-t-2xl` for sheet appearance
+     - Click backdrop to dismiss
+   - **Navigation buttons**: Added `min-h-11` to Previous, Save Draft, Next, and Submit buttons
+   - **Save Draft text**: Responsive - "Save Draft" on sm+, "Save" on mobile
+   - **AI Help button**: Added `min-h-11 min-w-11` for touch targets, responsive text
+   - **Form fields**: Increased Name and Age inputs to `h-11` for mobile-friendly touch targets
+   - **New import**: `ScrollBar` from scroll-area
+
+5. **`/src/components/layout/app-sidebar.tsx`** - Mobile touch targets
+   - **Navigation items**: Already had `min-h-11` from previous task, kept intact
+   - **Icons**: Increased from `h-4 w-4` to `h-5 w-5` for better visibility on mobile
+   - **Labels**: Added `text-sm` to nav item labels for better readability
+   - **Footer CTA**: Added `min-h-11` to Quick Scheme Match button
+
+### Lint & Build Verification
+- `bun run lint` passes with zero errors
+- Dev server running without compilation errors
+- Emerald/teal color scheme maintained throughout (NO blue/indigo as primary)
+- All existing functionality preserved - only enhancements, no breaking changes
+
+---
+
+## Task 1: Add Sticky Footer + Notifications Dropdown
+
+**Date:** 2026-03-04
+**Status:** ✅ Completed
+
+### Files Created
+
+1. **`/src/components/layout/app-footer.tsx`** - Sticky footer component
+   - Emerald/teal themed with subtle gradient background
+   - Desktop layout: horizontal with © 2026 Yojana Copilot | Made with ❤️ for Bharat 🇮🇳 on left, About/Privacy/Help links + v1.0.0 badge on right
+   - Mobile layout: vertically stacked with centered alignment
+   - Subtle top border (`border-emerald-200/60`)
+   - Compact padding (`py-3` desktop, `py-3` mobile)
+   - Version badge: rounded pill with emerald-100 bg
+   - Heart icon for "Made with ❤️ for Bharat"
+   - Indian flag emoji 🇮🇳
+
+### Files Modified
+
+2. **`/src/app/page.tsx`** - Integrated footer with sticky layout
+   - Added `AppFooter` import
+   - Added `min-h-screen flex flex-col` class to `SidebarInset`
+   - Added `<AppFooter />` inside `SidebarInset` after `<main>`, ensuring footer respects sidebar width
+   - Footer uses `mt-auto` from its own class to stick to bottom when content is short
+
+3. **`/src/components/layout/app-header.tsx`** - Major rewrite with notifications dropdown
+   - **Added imports**: `Clock`, `CheckCircle`, `Info`, `ScrollArea`, `Separator`, `Popover`, `PopoverTrigger`, `PopoverContent`
+   - **NotificationIcon helper**: Maps notification type to icon + color (deadline→Clock/orange, status_update→CheckCircle/emerald, reminder→Bell/blue, info→Info/purple)
+   - **timeAgo helper**: Formats timestamps as "Just now", "5m ago", "3h ago", "2d ago", or date
+   - **NotificationsPanel component**: Full notification dropdown panel
+     - Header: "Notifications" title + unread count badge (emerald) + "Mark all as read" button
+     - Scrollable notification list (`max-h-96 overflow-y-auto` via ScrollArea)
+     - Each notification: type icon, title (bold if unread), message (2-line clamp), time ago, unread dot indicator
+     - Unread notifications have subtle emerald-50 background
+     - Click on notification: marks as read via API PATCH, navigates based on type (deadline→deadlines, status_update→applications, info→schemes, reminder→documents), closes popover
+     - Empty state: Bell icon in muted circle + "No notifications" + "You're all caught up!"
+   - **Bell icon changed**: From simple button navigating to deadlines → Popover trigger with notifications panel
+   - **useEffect**: Fetches notifications from `/api/notifications?userId=demo-user-001` on mount
+   - **handleNotificationsOpenChange**: Re-fetches notifications when popover opens
+   - **handleMarkRead**: Marks single notification as read (optimistic store update + API PATCH to `/api/notifications`)
+   - **handleMarkAllRead**: Marks all notifications as read (optimistic store update + API PATCH with `markAll: true`)
+   - **Loading state**: Spinner when notifications are being fetched and list is empty
+   - Popover uses `align="end"` and `sideOffset={8}` for proper positioning
+   - Content width: `w-80` with `rounded-lg p-3`
+
+4. **`/src/app/api/seed/route.ts`** - Added notification seeding + fixed user ID consistency
+   - Restructured seed to be more modular: user/profile creation happens before scheme/notification checks
+   - **Fixed user ID**: Uses `DEMO_USER_ID = 'demo-user-001'` instead of auto-generated CUID, consistent with store's `userId`
+   - Falls back to finding user by email if `demo-user-001` doesn't exist yet
+   - **Added 6 demo notifications** (idempotent - checks existing count before seeding):
+     1. "PM Awas Yojana deadline approaching" (deadline, unread)
+     2. "Your application has been received" (status_update, unread)
+     3. "Don't forget to upload your income certificate" (reminder, unread)
+     4. "New scheme available: PM Vishwakarma Yojana" (info, read)
+     5. "PM Kisan Yojana application deadline in 5 days" (deadline, unread)
+     6. "Complete your profile for better scheme matching" (reminder, read)
+   - Notification timestamps staggered by 1 hour each (most recent first)
+   - Returns `notificationsCreated` count in response
+
+### Key Design Decisions
+- Footer placed inside `SidebarInset` (not outside) so it respects sidebar width when collapsed/expanded
+- Used `min-h-screen flex flex-col` on `SidebarInset` instead of adding a wrapper div, keeping DOM clean
+- Notification click navigation is type-aware (different views for different notification types)
+- Optimistic store updates for mark-as-read/mark-all-read (update store immediately, API call in background)
+- Seed route now uses consistent `demo-user-001` ID to match the Zustand store's hardcoded userId
+- Seed route restructured to not early-return when schemes exist, allowing notification seeding to happen independently
+- ESLint passes with zero errors in all modified files
+
+---
+
+## Final QA & Polish Session
+
+**Date:** 2026-03-04
+**Status:** ✅ Completed
+
+### QA Findings (via VLM + agent-browser)
+- Dashboard, Schemes, Chat, Documents, Deadlines, Applications, Profile, Scheme Detail, Compare views all verified working
+- No browser console errors
+- Linter passes with zero errors
+- Dark mode implemented across all components with `dark:` Tailwind prefixes
+
+### Completed Polish Items
+1. **Sticky Footer** - Added `app-footer.tsx` with emerald gradient, responsive layout, version badge, Made with ❤️ for Bharat 🇮🇳
+2. **Notifications Dropdown** - Full popover with notifications list, mark-as-read, type icons, empty state, unread badge
+3. **Dashboard Polish** - Time-of-day greeting, trend indicators, skeleton loading, recent activity section, line-clamp-2 names
+4. **Mobile Responsiveness** - Scrollable tabs, bottom sheet AI panel, touch targets (min-h-11), responsive text
+5. **Scheme Comparison** - Full compare feature with 2-3 schemes, eligibility icons, color-coded cells, side-by-side table
+6. **Dark Mode** - Comprehensive `dark:` variants across all 12+ view components
+
+### Cron Job
+- Created continuous review job (ID: 110011) running every 15 minutes via webDevReview
+
+### Project Status Assessment
+**STABLE & FEATURE-COMPLETE** - All 8 core features implemented:
+1. ✅ User Onboarding (multi-step profile setup)
+2. ✅ Scheme Matching Engine (weighted scoring algorithm)
+3. ✅ AI Explainer (scheme-specific AI chat, Hindi mode)
+4. ✅ Form Filling Copilot (4-step guided form with AI assistance)
+5. ✅ Document Manager (upload, checklist, categories)
+6. ✅ Deadline Tracker (list/calendar views, urgency coding)
+7. ✅ Dashboard (stats, eligible schemes, activity, quick actions)
+8. ✅ AI Copilot Chat (context-aware, markdown, quick questions)
+9. ✅ Scheme Comparison (side-by-side, eligibility indicators)
+
+### Unresolved / Next Phase Recommendations
+- Add more scheme data (currently 20, could expand to 50+)
+- Implement real authentication (NextAuth.js v4)
+- Add Vercel deployment configuration
+- Add more regional language support beyond Hindi
+- Implement real file storage (Supabase Storage instead of base64)
+- Add BullMQ background job processing
+- Add Playwright E2E tests

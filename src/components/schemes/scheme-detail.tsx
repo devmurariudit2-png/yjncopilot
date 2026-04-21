@@ -23,6 +23,7 @@ import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
 import { Separator } from '@/components/ui/separator';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { ScrollArea, ScrollBar } from '@/components/ui/scroll-area';
 import { useAppStore } from '@/store/app-store';
 import { CATEGORY_MAP } from '@/lib/constants';
 import type { Scheme } from '@/types';
@@ -337,10 +338,11 @@ export default function SchemeDetail() {
           selectScheme(null);
           setCurrentView('schemes');
         }}
-        className="text-muted-foreground"
+        className="text-muted-foreground min-h-11 min-w-11"
       >
-        <ArrowLeft className="mr-1 h-4 w-4" />
-        Back to Schemes
+        <ArrowLeft className="h-4 w-4 md:mr-1" />
+        <span className="hidden md:inline">Back to Schemes</span>
+        <span className="md:hidden">Back</span>
       </Button>
 
       {/* ── Header Section ──────────────────────────────────────── */}
@@ -376,7 +378,7 @@ export default function SchemeDetail() {
           </p>
           <div className="flex flex-wrap gap-2 pt-2">
             <Button
-              className="bg-emerald-600 hover:bg-emerald-700 text-white"
+              className="bg-emerald-600 hover:bg-emerald-700 text-white min-h-11"
               onClick={handleApply}
               disabled={applying}
             >
@@ -389,9 +391,10 @@ export default function SchemeDetail() {
                 'Apply Now'
               )}
             </Button>
-            <Button variant="outline" onClick={handleAskAI}>
+            <Button variant="outline" onClick={handleAskAI} className="min-h-11">
               <MessageSquare className="mr-2 h-4 w-4" />
-              Ask AI About This
+              <span className="hidden sm:inline">Ask AI About This</span>
+              <span className="sm:hidden">Ask AI</span>
             </Button>
           </div>
         </div>
@@ -457,7 +460,7 @@ export default function SchemeDetail() {
                 </ul>
               </div>
               <Button
-                className="w-full bg-emerald-600 hover:bg-emerald-700 text-white"
+                className="w-full bg-emerald-600 hover:bg-emerald-700 text-white min-h-11"
                 size="sm"
                 onClick={handleApply}
                 disabled={applying}
@@ -471,15 +474,18 @@ export default function SchemeDetail() {
 
       {/* ── Tabs ────────────────────────────────────────────────── */}
       <Tabs defaultValue="overview" className="space-y-4">
-        <TabsList className="w-full sm:w-auto">
-          <TabsTrigger value="overview">Overview</TabsTrigger>
-          <TabsTrigger value="eligibility">Eligibility</TabsTrigger>
-          <TabsTrigger value="how-to-apply">How to Apply</TabsTrigger>
-          <TabsTrigger value="ai-explanation">
-            <Sparkles className="mr-1 h-3.5 w-3.5" />
-            AI Explain
-          </TabsTrigger>
-        </TabsList>
+        <ScrollArea className="w-full whitespace-nowrap">
+          <TabsList className="w-max">
+            <TabsTrigger value="overview" className="min-h-9">Overview</TabsTrigger>
+            <TabsTrigger value="eligibility" className="min-h-9">Eligibility</TabsTrigger>
+            <TabsTrigger value="how-to-apply" className="min-h-9">How to Apply</TabsTrigger>
+            <TabsTrigger value="ai-explanation" className="min-h-9">
+              <Sparkles className="mr-1 h-3.5 w-3.5" />
+              AI Explain
+            </TabsTrigger>
+          </TabsList>
+          <ScrollBar orientation="horizontal" />
+        </ScrollArea>
 
         {/* ── Overview Tab ──────────────────────────────────────── */}
         <TabsContent value="overview">

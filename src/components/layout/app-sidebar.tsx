@@ -9,6 +9,7 @@ import {
   Clock,
   User,
   Sparkles,
+  GitCompare,
 } from 'lucide-react';
 import { useAppStore } from '@/store/app-store';
 import { APP_NAME, APP_NAME_HINDI } from '@/lib/constants';
@@ -40,6 +41,7 @@ const NAV_ITEMS: {
 }[] = [
   { label: 'Dashboard', view: 'dashboard', icon: LayoutDashboard },
   { label: 'Schemes', view: 'schemes', icon: Search },
+  { label: 'Compare Schemes', view: 'scheme-compare', icon: GitCompare },
   { label: 'My Applications', view: 'applications', icon: FileText },
   { label: 'AI Copilot', view: 'chat', icon: MessageSquare },
   { label: 'Documents', view: 'documents', icon: FolderOpen },
@@ -99,7 +101,7 @@ export function AppSidebar() {
                     <SidebarMenuButton
                       isActive={isActive}
                       onClick={() => handleNavClick(item.view)}
-                      className={`group relative transition-all duration-200 ${
+                      className={`group relative min-h-11 transition-all duration-200 ${
                         isActive
                           ? 'bg-emerald-50 text-emerald-700 hover:bg-emerald-100 dark:bg-emerald-950/50 dark:text-emerald-400 dark:hover:bg-emerald-950/70'
                           : 'hover:bg-emerald-50/50 dark:hover:bg-emerald-950/20'
@@ -107,13 +109,13 @@ export function AppSidebar() {
                       tooltip={item.label}
                     >
                       <Icon
-                        className={`h-4 w-4 transition-colors ${
+                        className={`h-5 w-5 transition-colors ${
                           isActive
                             ? 'text-emerald-600 dark:text-emerald-400'
                             : 'text-muted-foreground group-hover:text-emerald-600 dark:group-hover:text-emerald-400'
                         }`}
                       />
-                      <span className="font-medium">{item.label}</span>
+                      <span className="font-medium text-sm">{item.label}</span>
                       {item.view === 'chat' && (
                         <Badge className="ml-auto h-5 bg-emerald-500 px-1.5 text-[10px] text-white">
                           AI
@@ -140,7 +142,7 @@ export function AppSidebar() {
       <SidebarFooter className="p-4">
         <Button
           onClick={() => handleNavClick('chat')}
-          className="w-full bg-gradient-to-r from-emerald-500 to-teal-600 text-white shadow-lg shadow-emerald-200 hover:from-emerald-600 hover:to-teal-700 dark:shadow-emerald-900/30 dark:hover:from-emerald-600 dark:hover:to-teal-700"
+          className="w-full min-h-11 bg-gradient-to-r from-emerald-500 to-teal-600 text-white shadow-lg shadow-emerald-200 hover:from-emerald-600 hover:to-teal-700 dark:shadow-emerald-900/30 dark:hover:from-emerald-600 dark:hover:to-teal-700"
         >
           <Sparkles className="mr-2 h-4 w-4" />
           Quick Scheme Match

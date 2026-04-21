@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useRef } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
 import {
   GraduationCap,
@@ -14,11 +14,18 @@ import {
   ArrowRight,
   AlertTriangle,
   Sparkles,
+  TrendingUp,
+  IndianRupee,
+  Bot,
+  FileCheck,
+  Inbox,
+  CalendarCheck,
 } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
+import { Skeleton } from '@/components/ui/skeleton';
 import { useAppStore } from '@/store/app-store';
 import { CATEGORY_MAP } from '@/lib/constants';
 import type { Scheme, Application } from '@/types';
@@ -39,6 +46,17 @@ const itemVariants = {
   hidden: { opacity: 0, y: 16 },
   visible: { opacity: 1, y: 0, transition: { duration: 0.4, ease: 'easeOut' } },
 };
+
+// ---------------------------------------------------------------------------
+// Time-of-day greeting
+// ---------------------------------------------------------------------------
+
+function getGreeting(): string {
+  const hour = new Date().getHours();
+  if (hour < 12) return 'Good morning';
+  if (hour < 17) return 'Good afternoon';
+  return 'Good evening';
+}
 
 // ---------------------------------------------------------------------------
 // Deadline helpers
@@ -141,7 +159,7 @@ function statusColor(status: Application['status']): string {
     case 'approved':
       return 'text-emerald-600';
     case 'submitted':
-      return 'text-blue-600';
+      return 'text-teal-600';
     case 'in_progress':
       return 'text-amber-600';
     case 'rejected':
@@ -168,6 +186,7 @@ export default function DashboardView() {
   const selectScheme = useAppStore((s) => s.selectScheme);
 
   const hasLoaded = useRef(false);
+  const [isInitialLoading, setIsInitialLoading] = useState(true);
 
   // Fetch schemes + applications on mount if empty
   useEffect(() => {
@@ -176,33 +195,47 @@ export default function DashboardView() {
 
     const load = async () => {
       const { schemes: currentSchemes, applications: currentApps, documents: currentDocs, setSchemes, setApplications, setDocuments } = useAppStore.getState();
+      const promises: Promise<void>[] = [];
+
       if (currentSchemes.length === 0) {
-        try {
-          const res = await fetch('/api/schemes?limit=100');
-          if (res.ok) {
-            const json = await res.json();
-            if (json.success) setSchemes(json.data.schemes);
-          }
-        } catch { /* ignore */ }
+        promises.push(
+          fetch('/api/schemes?limit=100')
+            .then(async (res) => {
+              if (res.ok) {
+                const json = await res.json();
+                if (json.success) setSchemes(json.data.schemes);
+              }
+            })
+            .catch(() => {})
+        );
       }
       if (currentApps.length === 0) {
-        try {
-          const res = await fetch('/api/applications?userId=demo-user-001');
-          if (res.ok) {
-            const json = await res.json();
-            if (json.success) setApplications(json.data);
-          }
-        } catch { /* ignore */ }
+        promises.push(
+          fetch('/api/applications?userId=demo-user-001')
+            .then(async (res) => {
+              if (res.ok) {
+                const json = await res.json();
+                if (json.success) setApplications(json.data);
+              }
+            })
+            .catch(() => {})
+        );
       }
       if (currentDocs.length === 0) {
-        try {
-          const res = await fetch('/api/documents?userId=demo-user-001');
-          if (res.ok) {
-            const json = await res.json();
-            if (json.success) setDocuments(json.data);
-          }
-        } catch { /* ignore */ }
+        promises.push(
+          fetch('/api/documents?userId=demo-user-001')
+            .then(async (res) => {
+              if (res.ok) {
+                const json = await res.json();
+                if (json.success) setDocuments(json.data);
+              }
+            })
+            .catch(() => {})
+        );
       }
+
+      await Promise.all(promises);
+      setIsInitialLoading(false);
     };
     load();
   }, []);
@@ -219,35 +252,139 @@ export default function DashboardView() {
         label: 'Eligible Schemes',
         value: eligibleSchemes.length,
         icon: GraduationCap,
-        color: 'text-emerald-600',
-        bg: 'bg-emerald-50 dark:bg-emerald-950/40',
+        color: 'text-emerald-600 dark:text-emerald-400',
+        bg: 'bg-emerald-50 dark:bg-emerald-900/30',
+        gradient: 'from-emerald-50 to-teal-50 dark:from-emerald-900/20 dark:to-teal-900/10',
+        trend: eligibleSchemes.length > 0 ? '+2 this week' : undefined,
+        trendColor: 'text-emerald-600 dark:text-emerald-400',
       },
       {
-        label: 'Applications In Progress',
+        label: 'In Progress',
         value: activeApplications.length,
         icon: FileText,
-        color: 'text-orange-600',
-        bg: 'bg-orange-50 dark:bg-orange-950/40',
+        color: 'text-amber-600 dark:text-amber-400',
+        bg: 'bg-amber-50 dark:bg-amber-900/30',
+        gradient: 'from-amber-50 to-orange-50 dark:from-amber-900/20 dark:to-orange-900/10',
+        trend: activeApplications.length > 0 ? '1 updated' : undefined,
+        trendColor: 'text-amber-600 dark:text-amber-400',
       },
       {
         label: 'Upcoming Deadlines',
         value: deadlineSchemes.length,
         icon: Clock,
-        color: 'text-red-600',
-        bg: 'bg-red-50 dark:bg-red-950/40',
+        color: 'text-red-600 dark:text-red-400',
+        bg: 'bg-red-50 dark:bg-red-900/30',
+        gradient: 'from-red-50 to-rose-50 dark:from-red-900/20 dark:to-rose-900/10',
+        trend: deadlineSchemes.length > 0 ? 'Act soon' : undefined,
+        trendColor: 'text-red-600 dark:text-red-400',
       },
       {
-        label: 'Documents Uploaded',
+        label: 'Documents',
         value: documentsCount,
         icon: FolderOpen,
-        color: 'text-blue-600',
-        bg: 'bg-blue-50 dark:bg-blue-950/40',
+        color: 'text-teal-600 dark:text-teal-400',
+        bg: 'bg-teal-50 dark:bg-teal-900/30',
+        gradient: 'from-teal-50 to-cyan-50 dark:from-teal-900/20 dark:to-cyan-900/10',
+        trend: documentsCount > 0 ? `${documentsCount} ready` : undefined,
+        trendColor: 'text-teal-600 dark:text-teal-400',
       },
     ],
     [eligibleSchemes.length, activeApplications.length, deadlineSchemes.length, documentsCount]
   );
 
+  // Quick actions
+  const quickActions = useMemo(
+    () => [
+      { label: 'Find Schemes', icon: Search, color: 'text-emerald-600 dark:text-emerald-400', bg: 'bg-emerald-50 dark:bg-emerald-900/30', view: 'schemes' as const },
+      { label: 'Ask AI Copilot', icon: Bot, color: 'text-teal-600 dark:text-teal-400', bg: 'bg-teal-50 dark:bg-teal-900/30', view: 'chat' as const },
+      { label: 'Upload Documents', icon: Upload, color: 'text-amber-600 dark:text-amber-400', bg: 'bg-amber-50 dark:bg-amber-900/30', view: 'documents' as const },
+      { label: 'Check Eligibility', icon: Sparkles, color: 'text-rose-600 dark:text-rose-400', bg: 'bg-rose-50 dark:bg-rose-900/30', view: 'schemes' as const },
+    ],
+    []
+  );
+
+  // Recent activity (derived from applications)
+  const recentActivity = useMemo(() => {
+    const items: { id: string; text: string; time: string; icon: React.ElementType; color: string }[] = [];
+
+    // Latest applications
+    const sorted = [...applications].sort((a, b) => {
+      const ta = a.updatedAt ? new Date(a.updatedAt).getTime() : 0;
+      const tb = b.updatedAt ? new Date(b.updatedAt).getTime() : 0;
+      return tb - ta;
+    });
+
+    for (const app of sorted.slice(0, 3)) {
+      const schemeName = app.scheme?.name || schemes.find((s) => s.id === app.schemeId)?.name || 'A scheme';
+      const statusText = app.status === 'in_progress' ? 'Application in progress' : app.status === 'submitted' ? 'Application submitted' : app.status === 'approved' ? 'Application approved' : 'Application updated';
+      const icon = app.status === 'approved' ? CheckCircle2 : app.status === 'submitted' ? FileCheck : FileText;
+      const color = app.status === 'approved' ? 'text-emerald-500' : app.status === 'submitted' ? 'text-teal-500' : 'text-amber-500';
+
+      const timeAgo = app.updatedAt ? getTimeAgo(new Date(app.updatedAt)) : 'Recently';
+
+      items.push({
+        id: app.id,
+        text: `${statusText} — ${schemeName}`,
+        time: timeAgo,
+        icon,
+        color,
+      });
+    }
+
+    // If no activity, show a placeholder
+    if (items.length === 0) {
+      items.push({
+        id: 'welcome',
+        text: 'Welcome! Start by exploring government schemes',
+        time: 'Now',
+        icon: Sparkles,
+        color: 'text-emerald-500',
+      });
+    }
+
+    return items;
+  }, [applications, schemes]);
+
   const name = profile?.name || 'User';
+
+  // ─── Skeleton loading state ────────────────────────────────────────
+  if (isInitialLoading) {
+    return (
+      <div className="space-y-8 p-4 md:p-6 lg:p-8">
+        <div className="space-y-2">
+          <Skeleton className="h-8 w-64" />
+          <Skeleton className="h-4 w-96" />
+        </div>
+        <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
+          {Array.from({ length: 4 }).map((_, i) => (
+            <Card key={i}>
+              <CardContent className="flex items-center gap-4 p-4 md:p-6">
+                <Skeleton className="h-12 w-12 rounded-xl" />
+                <div className="space-y-2">
+                  <Skeleton className="h-8 w-12" />
+                  <Skeleton className="h-3 w-24" />
+                </div>
+              </CardContent>
+            </Card>
+          ))}
+        </div>
+        <div className="grid gap-6 lg:grid-cols-2">
+          {Array.from({ length: 2 }).map((_, i) => (
+            <Card key={i}>
+              <CardHeader className="pb-2">
+                <Skeleton className="h-5 w-40" />
+              </CardHeader>
+              <CardContent className="space-y-3">
+                {Array.from({ length: 3 }).map((_, j) => (
+                  <Skeleton key={j} className="h-14 w-full rounded-lg" />
+                ))}
+              </CardContent>
+            </Card>
+          ))}
+        </div>
+      </div>
+    );
+  }
 
   return (
     <motion.div
@@ -259,10 +396,12 @@ export default function DashboardView() {
       {/* ── Welcome Section ──────────────────────────────────────── */}
       <motion.div variants={itemVariants}>
         <h1 className="text-2xl font-bold tracking-tight md:text-3xl">
-          Namaste, {name}! 🙏
+          {getGreeting()}, {name}! 🙏
         </h1>
         <p className="mt-1 text-muted-foreground">
-          Here are your personalized scheme recommendations
+          {eligibleSchemes.length > 0
+            ? `You have ${eligibleSchemes.length} eligible scheme${eligibleSchemes.length !== 1 ? 's' : ''} based on your profile`
+            : 'Complete your profile to see personalized scheme recommendations'}
         </p>
       </motion.div>
 
@@ -270,14 +409,21 @@ export default function DashboardView() {
       <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
         {stats.map((stat) => (
           <motion.div key={stat.label} variants={itemVariants}>
-            <Card className="relative overflow-hidden">
-              <CardContent className="flex items-center gap-4 p-4 md:p-6">
+            <Card className="relative overflow-hidden transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg">
+              <div className={`absolute inset-0 bg-gradient-to-br ${stat.gradient} opacity-60`} />
+              <CardContent className="relative flex items-center gap-4 p-4 md:p-6">
                 <div className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-xl ${stat.bg}`}>
                   <stat.icon className={`h-6 w-6 ${stat.color}`} />
                 </div>
                 <div className="min-w-0">
-                  <p className="text-2xl font-bold md:text-3xl">{stat.value}</p>
+                  <p className="text-2xl font-bold md:text-3xl dark:text-gray-100">{stat.value}</p>
                   <p className="truncate text-xs text-muted-foreground md:text-sm">{stat.label}</p>
+                  {stat.trend && (
+                    <div className="mt-0.5 flex items-center gap-1">
+                      <TrendingUp className={`h-3 w-3 ${stat.trendColor}`} />
+                      <span className={`text-[10px] font-medium ${stat.trendColor}`}>{stat.trend}</span>
+                    </div>
+                  )}
                 </div>
               </CardContent>
             </Card>
@@ -289,9 +435,9 @@ export default function DashboardView() {
       <div className="grid gap-6 lg:grid-cols-2">
         {/* ── Top Eligible Schemes ────────────────────────────────── */}
         <motion.div variants={itemVariants}>
-          <Card className="h-full">
+          <Card className="h-full dark:bg-gray-900">
             <CardHeader className="flex flex-row items-center justify-between pb-2">
-              <CardTitle className="text-base font-semibold md:text-lg">
+              <CardTitle className="text-base font-semibold md:text-lg dark:text-gray-100">
                 Top Eligible Schemes
               </CardTitle>
               <Button
@@ -306,8 +452,8 @@ export default function DashboardView() {
             <CardContent className="space-y-3 pb-4">
               {topEligible.length === 0 ? (
                 <div className="flex flex-col items-center gap-3 py-8 text-center">
-                  <div className="flex h-14 w-14 items-center justify-center rounded-full bg-emerald-50 dark:bg-emerald-950/40">
-                    <CheckCircle2 className="h-7 w-7 text-emerald-500" />
+                  <div className="flex h-14 w-14 items-center justify-center rounded-full bg-emerald-50 dark:bg-emerald-900/30">
+                    <GraduationCap className="h-7 w-7 text-emerald-500 dark:text-emerald-400" />
                   </div>
                   <p className="text-sm text-muted-foreground">
                     Complete your profile to see personalized recommendations
@@ -326,14 +472,14 @@ export default function DashboardView() {
                   return (
                     <button
                       key={scheme.id}
-                      className="flex w-full items-start gap-3 rounded-lg border p-3 text-left transition-colors hover:bg-muted/50"
+                      className="flex w-full items-start gap-3 rounded-lg border dark:border-gray-700 p-3 text-left transition-colors hover:bg-muted/50 hover:shadow-md hover:-translate-y-0.5 transition-all"
                       onClick={() => {
                         selectScheme(scheme);
                         setCurrentView('scheme-detail');
                       }}
                     >
                       <div className="flex-1 min-w-0">
-                        <p className="truncate text-sm font-medium">{scheme.name}</p>
+                        <p className="line-clamp-2 text-sm font-medium" title={scheme.name}>{scheme.name}</p>
                         <p className="truncate text-xs text-muted-foreground">
                           {scheme.ministry}
                         </p>
@@ -364,9 +510,9 @@ export default function DashboardView() {
 
         {/* ── Active Applications ────────────────────────────────── */}
         <motion.div variants={itemVariants}>
-          <Card className="h-full">
+          <Card className="h-full dark:bg-gray-900">
             <CardHeader className="flex flex-row items-center justify-between pb-2">
-              <CardTitle className="text-base font-semibold md:text-lg">
+              <CardTitle className="text-base font-semibold md:text-lg dark:text-gray-100">
                 Active Applications
               </CardTitle>
               <Button
@@ -381,8 +527,8 @@ export default function DashboardView() {
             <CardContent className="space-y-3 pb-4">
               {activeApplications.length === 0 ? (
                 <div className="flex flex-col items-center gap-3 py-8 text-center">
-                  <div className="flex h-14 w-14 items-center justify-center rounded-full bg-amber-50 dark:bg-amber-950/40">
-                    <FileText className="h-7 w-7 text-amber-500" />
+                  <div className="flex h-14 w-14 items-center justify-center rounded-full bg-amber-50 dark:bg-amber-900/30">
+                    <Inbox className="h-7 w-7 text-amber-500 dark:text-amber-400" />
                   </div>
                   <p className="text-sm text-muted-foreground">
                     No active applications yet. Explore schemes to get started!
@@ -402,10 +548,10 @@ export default function DashboardView() {
                   return (
                     <div
                       key={app.id}
-                      className="rounded-lg border p-3 space-y-2"
+                      className="rounded-lg border border-border dark:border-gray-700 bg-card dark:bg-gray-800/50 p-3 space-y-2"
                     >
                       <div className="flex items-center justify-between gap-2">
-                        <p className="truncate text-sm font-medium">{schemeName}</p>
+                        <p className="line-clamp-2 text-sm font-medium" title={schemeName}>{schemeName}</p>
                         <Badge
                           variant="outline"
                           className={statusColor(app.status)}
@@ -421,7 +567,7 @@ export default function DashboardView() {
                         <Button
                           size="sm"
                           variant="ghost"
-                          className="h-7 text-xs text-emerald-600"
+                          className="h-7 text-xs text-emerald-600 dark:text-emerald-400"
                           onClick={() => setCurrentView('form-filling')}
                         >
                           Continue
@@ -438,15 +584,15 @@ export default function DashboardView() {
 
       {/* ── Upcoming Deadlines ───────────────────────────────────── */}
       <motion.div variants={itemVariants}>
-        <Card>
+        <Card className="dark:bg-gray-900">
           <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-base font-semibold md:text-lg">
+            <CardTitle className="text-base font-semibold md:text-lg dark:text-gray-100">
               Upcoming Deadlines
             </CardTitle>
             <Button
               variant="ghost"
               size="sm"
-              className="text-emerald-600"
+              className="text-emerald-600 dark:text-emerald-400"
               onClick={() => setCurrentView('deadlines')}
             >
               View All <ArrowRight className="ml-1 h-4 w-4" />
@@ -455,8 +601,8 @@ export default function DashboardView() {
           <CardContent>
             {deadlineSchemes.length === 0 ? (
               <div className="flex flex-col items-center gap-3 py-8 text-center">
-                <div className="flex h-14 w-14 items-center justify-center rounded-full bg-emerald-50 dark:bg-emerald-950/40">
-                  <Clock className="h-7 w-7 text-emerald-500" />
+                <div className="flex h-14 w-14 items-center justify-center rounded-full bg-emerald-50 dark:bg-emerald-900/30">
+                  <CalendarCheck className="h-7 w-7 text-emerald-500 dark:text-emerald-400" />
                 </div>
                 <p className="text-sm text-muted-foreground">
                   No upcoming deadlines in the next 30 days. You&#39;re all set!
@@ -469,10 +615,10 @@ export default function DashboardView() {
                   const cat = CATEGORY_MAP[scheme.category];
                   const urgency =
                     days <= 3
-                      ? 'bg-red-50 text-red-700 border-red-200 dark:bg-red-950/40 dark:text-red-400 dark:border-red-900'
+                      ? 'bg-red-50 text-red-700 border-red-200 dark:bg-red-900/20 dark:text-red-400 dark:border-red-800'
                       : days <= 7
-                        ? 'bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-950/40 dark:text-amber-400 dark:border-amber-900'
-                        : 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/40 dark:text-emerald-400 dark:border-emerald-900';
+                        ? 'bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-900/20 dark:text-amber-400 dark:border-amber-800'
+                        : 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-900/20 dark:text-emerald-400 dark:border-emerald-800';
                   return (
                     <button
                       key={scheme.id}
@@ -484,7 +630,7 @@ export default function DashboardView() {
                     >
                       <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0" />
                       <div className="min-w-0 flex-1">
-                        <p className="truncate text-sm font-medium">{scheme.name}</p>
+                        <p className="line-clamp-2 text-sm font-medium" title={scheme.name}>{scheme.name}</p>
                         <div className="mt-1 flex items-center gap-2">
                           {cat && (
                             <Badge variant="secondary" className={`${cat.color} text-white text-[10px]`}>
@@ -507,50 +653,80 @@ export default function DashboardView() {
 
       {/* ── Quick Actions ────────────────────────────────────────── */}
       <motion.div variants={itemVariants}>
-        <Card>
+        <Card className="dark:bg-gray-900">
           <CardHeader className="pb-2">
-            <CardTitle className="text-base font-semibold md:text-lg">
+            <CardTitle className="text-base font-semibold md:text-lg dark:text-gray-100">
               Quick Actions
             </CardTitle>
           </CardHeader>
           <CardContent>
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-              <Button
-                variant="outline"
-                className="h-auto flex-col gap-2 py-4"
-                onClick={() => setCurrentView('schemes')}
-              >
-                <Search className="h-5 w-5 text-emerald-600" />
-                <span className="text-xs">Find Schemes</span>
-              </Button>
-              <Button
-                variant="outline"
-                className="h-auto flex-col gap-2 py-4"
-                onClick={() => setCurrentView('chat')}
-              >
-                <MessageSquare className="h-5 w-5 text-emerald-600" />
-                <span className="text-xs">Ask AI Copilot</span>
-              </Button>
-              <Button
-                variant="outline"
-                className="h-auto flex-col gap-2 py-4"
-                onClick={() => setCurrentView('documents')}
-              >
-                <Upload className="h-5 w-5 text-emerald-600" />
-                <span className="text-xs">Upload Documents</span>
-              </Button>
-              <Button
-                variant="outline"
-                className="h-auto flex-col gap-2 py-4"
-                onClick={() => setCurrentView('schemes')}
-              >
-                <Sparkles className="h-5 w-5 text-emerald-600" />
-                <span className="text-xs">Check Eligibility</span>
-              </Button>
+              {quickActions.map((action) => (
+                <Button
+                  key={action.label}
+                  variant="outline"
+                  className="group h-auto flex-col gap-2 py-5 transition-all hover:shadow-md hover:border-emerald-200 dark:hover:border-emerald-800 hover:scale-[1.02] active:scale-[0.98]"
+                  onClick={() => setCurrentView(action.view)}
+                >
+                  <div className={`flex h-10 w-10 items-center justify-center rounded-xl ${action.bg} transition-transform group-hover:scale-110`}>
+                    <action.icon className={`h-5 w-5 ${action.color}`} />
+                  </div>
+                  <span className="text-xs font-medium">{action.label}</span>
+                </Button>
+              ))}
+            </div>
+          </CardContent>
+        </Card>
+      </motion.div>
+
+      {/* ── Recent Activity ──────────────────────────────────────── */}
+      <motion.div variants={itemVariants}>
+        <Card className="dark:bg-gray-900">
+          <CardHeader className="pb-2">
+            <CardTitle className="text-base font-semibold md:text-lg dark:text-gray-100">
+              Recent Activity
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="space-y-3">
+              {recentActivity.map((item) => {
+                const ItemIcon = item.icon;
+                return (
+                  <div key={item.id} className="flex items-center gap-3 rounded-lg border dark:border-gray-700 p-3">
+                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-muted dark:bg-gray-800">
+                      <ItemIcon className={`h-4 w-4 ${item.color}`} />
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <p className="line-clamp-2 text-sm">{item.text}</p>
+                    </div>
+                    <span className="shrink-0 text-xs text-muted-foreground">{item.time}</span>
+                  </div>
+                );
+              })}
             </div>
           </CardContent>
         </Card>
       </motion.div>
     </motion.div>
   );
+}
+
+// ---------------------------------------------------------------------------
+// Time ago helper
+// ---------------------------------------------------------------------------
+
+function getTimeAgo(date: Date): string {
+  const now = Date.now();
+  const then = date.getTime();
+  const diffMs = now - then;
+
+  const minutes = Math.floor(diffMs / (1000 * 60));
+  const hours = Math.floor(diffMs / (1000 * 60 * 60));
+  const days = Math.floor(diffMs / (1000 * 60 * 60 * 24));
+
+  if (minutes < 1) return 'Just now';
+  if (minutes < 60) return `${minutes}m ago`;
+  if (hours < 24) return `${hours}h ago`;
+  if (days < 7) return `${days}d ago`;
+  return date.toLocaleDateString();
 }

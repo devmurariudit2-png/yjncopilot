@@ -7,6 +7,7 @@ import {
   SlidersHorizontal,
   Clock,
   ArrowUpDown,
+  ArrowLeftRight,
 } from 'lucide-react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -52,10 +53,10 @@ function MatchCircle({ score }: { score: number }) {
 
   const color =
     score >= 80
-      ? 'text-emerald-500'
+      ? 'text-emerald-500 dark:text-emerald-400'
       : score >= 60
-        ? 'text-amber-500'
-        : 'text-red-500';
+        ? 'text-amber-500 dark:text-amber-400'
+        : 'text-red-500 dark:text-red-400';
 
   const strokeColor =
     score >= 80
@@ -112,7 +113,7 @@ function SchemeCard({ scheme, hasProfile }: { scheme: Scheme; hasProfile: boolea
       exit={{ opacity: 0, y: -12 }}
       transition={{ duration: 0.3 }}
     >
-      <Card className="group flex h-full flex-col overflow-hidden transition-shadow hover:shadow-md">
+      <Card className="group flex h-full flex-col overflow-hidden transition-all hover:shadow-md hover:-translate-y-0.5 dark:bg-gray-900 dark:border-gray-700">
         <CardContent className="flex flex-1 flex-col gap-3 p-4 md:p-5">
           {/* Top row: category + match */}
           <div className="flex items-center justify-between gap-2">
@@ -128,7 +129,7 @@ function SchemeCard({ scheme, hasProfile }: { scheme: Scheme; hasProfile: boolea
 
           {/* Name */}
           <div className="min-w-0">
-            <h3 className="line-clamp-2 text-sm font-semibold leading-snug">
+            <h3 className="line-clamp-2 text-sm font-semibold leading-snug dark:text-gray-100">
               {scheme.name}
             </h3>
             {scheme.nameHindi && (
@@ -170,17 +171,30 @@ function SchemeCard({ scheme, hasProfile }: { scheme: Scheme; hasProfile: boolea
             </div>
           )}
 
-          {/* View Details */}
-          <div className="mt-auto pt-2">
+          {/* Action Buttons */}
+          <div className="mt-auto flex gap-2 pt-2">
             <Button
               size="sm"
-              className="w-full bg-emerald-600 hover:bg-emerald-700 text-white"
+              className="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white"
               onClick={() => {
                 selectScheme(scheme);
                 setCurrentView('scheme-detail');
               }}
             >
               View Details
+            </Button>
+            <Button
+              size="sm"
+              variant="outline"
+              className="shrink-0 gap-1 border-emerald-200 text-emerald-600 hover:bg-emerald-50 dark:border-emerald-800 dark:text-emerald-400 dark:hover:bg-emerald-950/30"
+              onClick={() => {
+                selectScheme(scheme);
+                setCurrentView('scheme-compare');
+              }}
+              title="Compare this scheme"
+            >
+              <ArrowLeftRight className="h-3.5 w-3.5" />
+              <span className="hidden sm:inline">Compare</span>
             </Button>
           </div>
         </CardContent>
@@ -285,14 +299,14 @@ export default function SchemeBrowser() {
         <div className="relative flex-1">
           <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
           <Input
-            className="pl-10"
-            placeholder="Search schemes by name, ministry, or keyword..."
+            className="h-11 pl-10 text-base dark:bg-gray-800 dark:border-gray-700"
+            placeholder="Search schemes..."
             value={localQuery}
             onChange={(e) => handleSearchChange(e.target.value)}
           />
         </div>
         <Select value={sort} onValueChange={(v) => setSort(v as SortOption)}>
-          <SelectTrigger className="w-full sm:w-44">
+          <SelectTrigger className="h-11 w-full sm:w-44">
             <ArrowUpDown className="mr-2 h-4 w-4" />
             <SelectValue placeholder="Sort by" />
           </SelectTrigger>
@@ -313,8 +327,8 @@ export default function SchemeBrowser() {
             size="sm"
             className={
               activeCategory === null
-                ? 'bg-emerald-600 hover:bg-emerald-700 text-white'
-                : ''
+                ? 'bg-emerald-600 hover:bg-emerald-700 text-white min-h-9'
+                : 'min-h-9 dark:border-gray-700 dark:text-gray-300'
             }
             onClick={() => filterByCategory(null)}
           >
@@ -331,8 +345,8 @@ export default function SchemeBrowser() {
               size="sm"
               className={
                 activeCategory === cat.id
-                  ? 'bg-emerald-600 hover:bg-emerald-700 text-white'
-                  : ''
+                  ? 'bg-emerald-600 hover:bg-emerald-700 text-white min-h-9'
+                  : 'min-h-9 dark:border-gray-700 dark:text-gray-300'
               }
               onClick={() => filterByCategory(cat.id)}
             >
@@ -355,7 +369,7 @@ export default function SchemeBrowser() {
 
       {/* ── Scheme Grid ────────────────────────────────────────── */}
       {isLoading ? (
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid gap-4 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3">
           {Array.from({ length: 6 }).map((_, i) => (
             <Card key={i} className="h-64 animate-pulse">
               <CardContent className="p-5 space-y-3">
@@ -395,7 +409,7 @@ export default function SchemeBrowser() {
           </Button>
         </motion.div>
       ) : (
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid gap-4 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3">
           <AnimatePresence mode="popLayout">
             {sortedSchemes.map((scheme) => (
               <SchemeCard

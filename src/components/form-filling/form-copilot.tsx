@@ -27,7 +27,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Badge } from '@/components/ui/badge';
 import { Separator } from '@/components/ui/separator';
-import { ScrollArea } from '@/components/ui/scroll-area';
+import { ScrollArea, ScrollBar } from '@/components/ui/scroll-area';
 import {
   Select,
   SelectContent,
@@ -415,50 +415,53 @@ export function FormCopilot() {
               variant="outline"
               size="sm"
               onClick={() => setAiPanelOpen(!aiPanelOpen)}
-              className="border-emerald-200 text-emerald-700 hover:bg-emerald-50 dark:border-emerald-800 dark:text-emerald-400 dark:hover:bg-emerald-950/20 lg:hidden"
+              className="border-emerald-200 text-emerald-700 hover:bg-emerald-50 dark:border-emerald-800 dark:text-emerald-400 dark:hover:bg-emerald-950/20 lg:hidden min-h-11 min-w-11"
             >
               <Bot className="mr-1.5 size-4" />
-              AI Help
+              <span className="sm:inline">AI Help</span>
             </Button>
           </div>
 
-          {/* Step Indicator */}
-          <div className="mt-4 flex items-center gap-1">
-            {STEPS.map((step, idx) => {
-              const StepIcon = step.icon;
-              const isActive = currentStep === step.id;
-              const isCompleted = currentStep > step.id;
-              return (
-                <div key={step.id} className="flex items-center">
-                  <button
-                    onClick={() => {
-                      if (isCompleted) setCurrentStep(step.id);
-                    }}
-                    className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium transition-colors ${
-                      isActive
-                        ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400'
-                        : isCompleted
-                          ? 'bg-emerald-50 text-emerald-600 dark:bg-emerald-950/20 dark:text-emerald-500'
-                          : 'text-muted-foreground'
-                    }`}
-                  >
-                    {isCompleted ? (
-                      <CheckCircle2 className="size-3.5" />
-                    ) : (
-                      <StepIcon className="size-3.5" />
+          {/* Step Indicator - scrollable on mobile */}
+          <ScrollArea className="mt-4 w-full whitespace-nowrap">
+            <div className="flex items-center gap-1 pb-1">
+              {STEPS.map((step, idx) => {
+                const StepIcon = step.icon;
+                const isActive = currentStep === step.id;
+                const isCompleted = currentStep > step.id;
+                return (
+                  <div key={step.id} className="flex items-center">
+                    <button
+                      onClick={() => {
+                        if (isCompleted) setCurrentStep(step.id);
+                      }}
+                      className={`flex items-center gap-1.5 rounded-lg px-3 py-2 text-xs font-medium transition-colors min-h-9 ${
+                        isActive
+                          ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400'
+                          : isCompleted
+                            ? 'bg-emerald-50 text-emerald-600 dark:bg-emerald-950/20 dark:text-emerald-500'
+                            : 'text-muted-foreground'
+                      }`}
+                    >
+                      {isCompleted ? (
+                        <CheckCircle2 className="size-3.5" />
+                      ) : (
+                        <StepIcon className="size-3.5" />
+                      )}
+                      <span className="hidden sm:inline">{step.title}</span>
+                      <span className="sm:hidden">{step.id}</span>
+                    </button>
+                    {idx < STEPS.length - 1 && (
+                      <div
+                        className={`mx-1 h-px w-4 sm:w-8 ${isCompleted ? 'bg-emerald-300 dark:bg-emerald-700' : 'bg-border'}`}
+                      />
                     )}
-                    <span className="hidden sm:inline">{step.title}</span>
-                    <span className="sm:hidden">{step.id}</span>
-                  </button>
-                  {idx < STEPS.length - 1 && (
-                    <div
-                      className={`mx-1 h-px w-4 sm:w-8 ${isCompleted ? 'bg-emerald-300 dark:bg-emerald-700' : 'bg-border'}`}
-                    />
-                  )}
-                </div>
-              );
-            })}
-          </div>
+                  </div>
+                );
+              })}
+            </div>
+            <ScrollBar orientation="horizontal" />
+          </ScrollArea>
         </div>
       </div>
 
@@ -510,6 +513,7 @@ export function FormCopilot() {
                   variant="outline"
                   onClick={goPrev}
                   disabled={currentStep === 1}
+                  className="min-h-11"
                 >
                   <ArrowLeft className="mr-1.5 size-4" />
                   Previous
@@ -519,18 +523,20 @@ export function FormCopilot() {
                     variant="outline"
                     onClick={() => saveProgress()}
                     disabled={saving}
+                    className="min-h-11"
                   >
                     {saving ? (
                       <Loader2 className="mr-1.5 size-4 animate-spin" />
                     ) : (
                       <Save className="mr-1.5 size-4" />
                     )}
-                    Save Draft
+                    <span className="hidden sm:inline">Save Draft</span>
+                    <span className="sm:hidden">Save</span>
                   </Button>
                   {currentStep < 4 ? (
                     <Button
                       onClick={goNext}
-                      className="bg-emerald-600 hover:bg-emerald-700 dark:bg-emerald-700 dark:hover:bg-emerald-600"
+                      className="bg-emerald-600 hover:bg-emerald-700 dark:bg-emerald-700 dark:hover:bg-emerald-600 min-h-11"
                     >
                       Next
                       <ArrowRight className="ml-1.5 size-4" />
@@ -539,7 +545,7 @@ export function FormCopilot() {
                     <Button
                       onClick={submitApplication}
                       disabled={submitting}
-                      className="bg-emerald-600 hover:bg-emerald-700 dark:bg-emerald-700 dark:hover:bg-emerald-600"
+                      className="bg-emerald-600 hover:bg-emerald-700 dark:bg-emerald-700 dark:hover:bg-emerald-600 min-h-11"
                     >
                       {submitting ? (
                         <Loader2 className="mr-1.5 size-4 animate-spin" />
@@ -569,25 +575,54 @@ export function FormCopilot() {
         </div>
       </div>
 
-      {/* Mobile AI Panel - expandable */}
+      {/* Mobile AI Panel - bottom sheet */}
       <AnimatePresence>
         {aiPanelOpen && (
-          <motion.div
-            initial={{ height: 0 }}
-            animate={{ height: '50vh' }}
-            exit={{ height: 0 }}
-            className="overflow-hidden border-t lg:hidden"
-          >
-            <AIPanel
-              currentStep={currentStep}
-              aiQuestion={aiQuestion}
-              setAiQuestion={setAiQuestion}
-              aiResponse={aiResponse}
-              aiLoading={aiLoading}
-              askAi={askAi}
-              schemeName={schemeName}
+          <>
+            {/* Backdrop */}
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              className="fixed inset-0 z-40 bg-black/40 lg:hidden"
+              onClick={() => setAiPanelOpen(false)}
             />
-          </motion.div>
+            {/* Bottom sheet */}
+            <motion.div
+              initial={{ y: '100%' }}
+              animate={{ y: 0 }}
+              exit={{ y: '100%' }}
+              transition={{ type: 'spring', damping: 25, stiffness: 300 }}
+              className="fixed inset-x-0 bottom-0 z-50 max-h-[70vh] rounded-t-2xl border-t bg-background shadow-xl lg:hidden"
+            >
+              {/* Drag handle */}
+              <div className="flex justify-center pt-3 pb-1">
+                <div className="h-1.5 w-12 rounded-full bg-muted-foreground/20" />
+              </div>
+              <div className="flex items-center justify-between px-4 pb-2">
+                <h3 className="text-sm font-semibold">AI Assistance</h3>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => setAiPanelOpen(false)}
+                  className="h-8 w-8 p-0"
+                >
+                  <ChevronDown className="h-5 w-5" />
+                </Button>
+              </div>
+              <div className="overflow-auto max-h-[calc(70vh-4rem)]">
+                <AIPanel
+                  currentStep={currentStep}
+                  aiQuestion={aiQuestion}
+                  setAiQuestion={setAiQuestion}
+                  aiResponse={aiResponse}
+                  aiLoading={aiLoading}
+                  askAi={askAi}
+                  schemeName={schemeName}
+                />
+              </div>
+            </motion.div>
+          </>
         )}
       </AnimatePresence>
     </div>
@@ -631,7 +666,7 @@ function StepOne({
             value={formData.name}
             onChange={(e) => updateField('name', e.target.value)}
             placeholder="As per Aadhaar"
-            className={errors.name ? 'border-red-500' : ''}
+            className={`h-11 ${errors.name ? 'border-red-500' : ''}`}
           />
           {errors.name && (
             <p className="text-xs text-red-500">{errors.name}</p>
@@ -648,7 +683,7 @@ function StepOne({
             value={formData.age}
             onChange={(e) => updateField('age', e.target.value)}
             placeholder="Enter age"
-            className={errors.age ? 'border-red-500' : ''}
+            className={`h-11 ${errors.age ? 'border-red-500' : ''}`}
           />
           {errors.age && (
             <p className="text-xs text-red-500">{errors.age}</p>

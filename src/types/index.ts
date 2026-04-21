@@ -11,6 +11,7 @@ export type AppView =
   | 'dashboard'
   | 'schemes'
   | 'scheme-detail'
+  | 'scheme-compare'
   | 'applications'
   | 'chat'
   | 'documents'
